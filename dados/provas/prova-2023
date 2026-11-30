@@ -3528,7 +3528,7 @@ caminhada, ingerindo, antes dessa atividade, a quantidade
 ideal de carboidratos recomendada. Para ter o consumo ideal
 apenas por meio do consumo de pão de fôrma integral, o
 casal planeja garantir o suprimento de pães para um período
-de 30 dias ininterruptos.Sabe-se que cada pacote desse pão
+de 30 dias ininterruptos. Sabe-se que cada pacote desse pão
 vem com 18 fatias, e que cada uma delas tem 15 gramas
 de carboidratos.
 A quantidade mínima de pacotes de pão de fôrma
@@ -3894,20 +3894,6 @@ C 1,65.
 D 1,80.
 E 1,95.
 
-QUESTÃO 166 (tem imagem)
-Uma pessoa pratica quatro atividades físicas — caminhar, correr, andar de bicicleta e jogar futebol — como parte
-de seu programa de emagrecimento. Essas atividades são praticadas semanalmente de acordo com o quadro, que
-apresenta o número de horas diárias por atividade.
-Ela deseja comemorar seu aniversário e escolhe o dia da semana em que o gasto calórico com as atividades
-físicas praticadas for o maior. Para tanto, considera que os valores dos gastos calóricos das atividades por hora (cal/h)
-são os seguintes:
-O dia da semana em que será comemorado o aniversário é
-A segunda-feira.
-B terça-feira.
-C quarta-feira.
-D quinta-feira.
-E sexta-feira.
-
 QUESTÃO 167
 A cada bimestre, a diretora de uma escola compra uma quantidade de folhas de papel ofício proporcional ao número
 de alunos matriculados. No bimestre passado, ela comprou 6 000 folhas para serem utilizadas pelos 1 200 alunos
@@ -4006,14 +3992,9 @@ QUESTÃO 172 (tem imagem)
 Sejam a, b e c as medidas dos lados de um triângulo
 retângulo, tendo a como medida da hipotenusa. Esses
 valores a, b e c são, respectivamente, os diâmetros dos
-círculos C1
-, C2
- e C3, como apresentados na figura.
+círculos C₁, C₂ e C₃, como apresentados na figura.
 Observe que essa construção assegura, pelo teorema
-de Pitágoras, que área (C1
-) = área (C2
-) + área (C3
-).
+de Pitágoras, que área (C₁) = área (C₂) + área (C₃).
 Um professor de matemática era conhecedor dessa
 construção e, confraternizando com dois amigos em uma
 pizzaria onde são vendidas pizzas somente em formato
@@ -4024,16 +4005,16 @@ era maior, igual ou menor do que a soma das áreas das
 pizzas dos dois amigos. Assim, foram pedidas três pizzas.
 O professor as dividiu ao meio e formou um triângulo com
 os diâmetros das pizzas, conforme indicado na figura.
-A partir da medida do ângulo a, o professor afirmou
+A partir da medida do ângulo α, o professor afirmou
 que a área de sua pizza é maior do que a soma das áreas
 das outras duas pizzas.
 A área da pizza do professor de matemática é maior do
 que a soma das áreas das outras duas pizzas, pois
-A 0° < a < 90°
-B a = 90°
-C 90° < a < 180°
-D a = 180°
-E 180° < a < 360°
+A 0° < α < 90°
+B α = 90°
+C 90° < α < 180°
+D α = 180°
+E 180° < α < 360°
 
 QUESTÃO 173
 Entre maratonistas, um parâmetro utilizado é o de

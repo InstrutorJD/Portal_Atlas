@@ -3841,23 +3841,20 @@ carbono 14 é de 5 730 anos, ou seja, num fóssil de um
 organismo que morreu há 5 730 anos haverá metade do
 carbono 14 que existia quando ele estava vivo. Assim,
 cientistas e arqueólogos usam a seguinte fórmula para
-saber a idade de um fóssil encontrado: Q t = Q0 ∙ 2 − t
-5730
-em que t é o tempo, medido em ano, Q t é a quantidade
-de carbono 14 medida no instante t e Q0
- é a quantidade
+saber a idade de um fóssil encontrado: Q(t) = Q₀ ∙ 2^(−t/5730),
+em que t é o tempo, medido em ano, Q(t) é a quantidade
+de carbono 14 medida no instante t e Q₀ é a quantidade
 de carbono 14 no ser vivo correspondente.
 Um grupo de arqueólogos, numa de suas expedições,
 encontrou 5 fósseis de espécies conhecidas e mediram
 a quantidade de carbono 14 neles existente. Na tabela
 temos esses valores juntamente com a quantidade de
 carbono 14 nas referidas espécies vivas.
-Fóssil Q0 Q(t)
-1 128 32
-2 256 8
-3 512 64
-4 1 024 512
-5 2 048 128
+• Fóssil 1: Q₀ = 128; Q(t) = 32
+• Fóssil 2: Q₀ = 256; Q(t) = 8
+• Fóssil 3: Q₀ = 512; Q(t) = 64
+• Fóssil 4: Q₀ = 1 024; Q(t) = 512
+• Fóssil 5: Q₀ = 2 048; Q(t) = 128
 O fóssil mais antigo encontrado nessa expedição foi
 A 1.
 B 2.
@@ -4131,21 +4128,11 @@ e cobram frete para entrega do material, conforme a
 distância do depósito à sua casa. As informações sobre
 preço do cimento, valor do frete e distância do depósito
 até a casa dessa pessoa estão apresentadas no quadro.
-Depósito
-Valor do saco
-de cimento
-Valor do
-frete para cada
-quilômetro
-Distância entre
-a casa e o
-depósito
-(R$) (R$) (km)
-A 23,00 1,00 10
-B 21,50 3,00 12
-C 22,00 1,50 14
-D 21,00 3,50 18
-E 24,00 2,50 2
+• Depósito A: saco de cimento R$ 23,00; frete R$ 1,00 por quilômetro; distância 10 km
+• Depósito B: saco de cimento R$ 21,50; frete R$ 3,00 por quilômetro; distância 12 km
+• Depósito C: saco de cimento R$ 22,00; frete R$ 1,50 por quilômetro; distância 14 km
+• Depósito D: saco de cimento R$ 21,00; frete R$ 3,50 por quilômetro; distância 18 km
+• Depósito E: saco de cimento R$ 24,00; frete R$ 2,50 por quilômetro; distância 2 km
 A pessoa escolherá um desses depósitos para
 realizar sua compra, considerando os preços do cimento
 e do frete oferecidos em cada opção.

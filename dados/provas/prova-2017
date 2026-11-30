@@ -3364,14 +3364,7 @@ Para pagar as prestações, dispõe de, no máximo,
 R$ 400,00 mensais. Para esse valor de empréstimo,
 o valor da prestação (P) é calculado em função do
 número de prestações (n) segundo a fórmula
-P = × ×
-−
-5 000 1013 0 013
-1013 1
-, ,
-( , )
-n
-n
+P = (5 000 × 1,013ⁿ × 0,013) / (1,013ⁿ − 1)
 Se necessário, utilize 0,005 como aproximação para
 log 1,013; 2,602 como aproximação para log 400; 2,525
 como aproximação para log 335.
