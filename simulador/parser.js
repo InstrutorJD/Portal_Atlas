@@ -255,21 +255,11 @@ function parseQuestionFile(text, year, answerKey, options = {}) {
 			image: imageSrc,
 			choices: parsedChoices.choices,
 			correctAnswer,
-			difficulty: "Média",
-			complexity: `${statement} ${parsedChoices.choices.map((choice) => choice.text).join(" ")}`.split(/\s+/).length,
 		});
 		seenNumbers.add(number);
 	});
 
 	return questions;
-}
-
-function classifyDifficulty(questions) {
-	const sorted = [...questions].sort((first, second) => first.complexity - second.complexity);
-	sorted.forEach((question, index) => {
-		const percentile = index / Math.max(sorted.length, 1);
-		question.difficulty = percentile < 0.3 ? "Fácil" : percentile < 0.7 ? "Média" : "Difícil";
-	});
 }
 
 if (typeof module !== "undefined" && module.exports) {
@@ -282,7 +272,6 @@ if (typeof module !== "undefined" && module.exports) {
 		parseAnswerKey,
 		parseChoices,
 		parseQuestionFile,
-		classifyDifficulty,
 		normalizeText,
 	};
 }

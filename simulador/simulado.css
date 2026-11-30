@@ -364,64 +364,40 @@
 
 /* Histórico de simulados (tela de configuração) */
 .enem-simulator .exam-history {
-	display: grid;
-	gap: 10px;
-	margin-top: 26px;
-	padding-top: 22px;
+	margin-top: 24px;
+	padding-top: 18px;
 	border-top: 1px solid var(--exam-border);
 }
 
 .enem-simulator .exam-history h2 {
-	margin: 6px 0 0;
+	margin: 0 0 8px;
 	color: #1f2933;
-	font-size: 18px;
-}
-
-.enem-simulator .exam-history-source {
-	margin: 0;
-	color: var(--exam-muted);
-	font-size: 13px;
+	font-size: 16px;
 }
 
 .enem-simulator .exam-history-list {
-	display: grid;
-	gap: 8px;
 	margin: 0;
 	padding: 0;
 	list-style: none;
 }
 
 .enem-simulator .exam-history-item {
-	display: grid;
-	grid-template-columns: minmax(0, 1fr) auto;
-	gap: 4px 12px;
-	align-items: center;
-	padding: 12px 14px;
-	border: 1px solid var(--exam-border);
-	border-radius: 9px;
-	background: #fff;
+	display: flex;
+	justify-content: space-between;
+	gap: 12px;
+	padding: 9px 0;
+	border-bottom: 1px solid var(--exam-border);
+	color: var(--exam-muted);
+	font-size: 14px;
 }
 
-.enem-simulator .exam-history-item[data-penalty="true"] {
-	border-left: 4px solid #b42318;
+.enem-simulator .exam-history-item:last-child {
+	border-bottom: 0;
 }
 
 .enem-simulator .exam-history-item strong {
 	color: #1f2933;
-	font-size: 14px;
-}
-
-.enem-simulator .exam-history-score {
-	color: var(--exam-primary-dark);
-	font-size: 14px;
-	font-weight: 700;
 	white-space: nowrap;
-}
-
-.enem-simulator .exam-history-item small {
-	grid-column: 1 / -1;
-	color: var(--exam-muted);
-	font-size: 12px;
 }
 
 /* Modal de início: card vermelho, chamativo */
@@ -588,23 +564,6 @@ html:fullscreen {
 	margin: 20px 0 16px;
 	color: var(--exam-muted);
 	font-size: 13px;
-}
-
-.enem-simulator .difficulty-badge {
-	border-radius: 999px;
-	background: #eef4ff;
-	color: #2456a6;
-	font-size: 11px;
-}
-
-.enem-simulator .difficulty-badge[data-difficulty="média"] {
-	background: #fff6df;
-	color: #85610e;
-}
-
-.enem-simulator .difficulty-badge[data-difficulty="difícil"] {
-	background: #fff0ed;
-	color: #a33b2c;
 }
 
 .enem-simulator .question-source {

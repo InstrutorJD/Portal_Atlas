@@ -42,7 +42,8 @@ body { background-color: var(--bg); color: var(--text); padding: 20px; }
 .alert-blocked { text-align: center; padding: 40px 20px; }
 .alert-blocked span { font-size: 3rem; display: block; margin-bottom: 10px; }
 
-.btn { padding: 12px 20px; border-radius: 8px; border: none; cursor: pointer; font-weight: 600; width: 100%; transition: 0.2s; }
+.btn { display: inline-block; padding: 12px 20px; border-radius: 8px; border: none; cursor: pointer; font-weight: 600; width: 100%; transition: 0.2s; text-align: center; text-decoration: none; }
+.card p + .btn { margin-top: 18px; }
 .btn-primary { background: var(--primary); color: white; }
 .btn-success { background: var(--success); color: white; }
 .btn-outline { background: transparent; border: 1px solid var(--border); color: #666; }

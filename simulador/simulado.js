@@ -1,4 +1,4 @@
-// QUESTION_AREAS, parseQuestionFile, parseAnswerKey e classifyDifficulty vêm de parser.js.
+// QUESTION_AREAS, parseQuestionFile e parseAnswerKey vêm de parser.js.
 const MINUTES_PER_QUESTION = 4;
 const IMAGE_BASE_PATH = "../assets/imagens/";
 
@@ -116,7 +116,6 @@ async function initializeSimulator() {
 		}));
 
 		files.forEach((questions) => questionBank.push(...questions));
-		classifyDifficulty(questionBank);
 		if (!questionBank.length) {
 			throw new Error("Nenhuma questão com alternativas e gabarito disponíveis foi encontrada.");
 		}
@@ -306,8 +305,6 @@ async function initializeSimulator() {
 		const question = examQuestions[currentIndex];
 		document.querySelector("#current-number").textContent = currentIndex + 1;
 		document.querySelector("#progress-label").textContent = `Questão ${currentIndex + 1} de ${examQuestions.length}`;
-		document.querySelector("#difficulty-badge").textContent = `${question.difficulty} estimada`;
-		document.querySelector("#difficulty-badge").dataset.difficulty = question.difficulty.toLowerCase();
 		document.querySelector("#question-source").textContent =
 			`${question.area} · Prova ${question.year} · Questão ${String(question.number).padStart(2, "0")}`;
 		document.querySelector("#question-statement").replaceChildren(...statementNodes(question));
@@ -780,46 +777,26 @@ async function initializeSimulator() {
 		return { history, fromAccount: Array.isArray(remote) };
 	}
 
-	function formatDateTime(iso) {
+	function formatDate(iso) {
 		const date = new Date(iso);
 		if (Number.isNaN(date.getTime())) return "";
-		return date.toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });
-	}
-
-	function formatDuration(seconds) {
-		if (seconds < 60) return "menos de 1 min";
-		const hours = Math.floor(seconds / 3600);
-		const minutes = Math.floor((seconds % 3600) / 60);
-		return hours ? `${hours}h${String(minutes).padStart(2, "0")}` : `${minutes} min`;
+		return date.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" });
 	}
 
 	async function renderHistory() {
-		const { history, fromAccount } = await loadHistory();
+		const { history } = await loadHistory();
 		const section = document.querySelector("#exam-history");
 		section.hidden = !history.length;
 		if (!history.length) return;
-		document.querySelector("#exam-history-source").textContent = fromAccount
-			? "Seus últimos simulados, salvos na sua conta."
-			: "Seus últimos simulados, salvos neste navegador.";
-		const reasons = { tempo: "Tempo esgotado", penalidade: "Encerrado por sair da tela" };
-		document.querySelector("#exam-history-list").replaceChildren(...history.slice(0, 10).map((result) => {
+		document.querySelector("#exam-history-list").replaceChildren(...history.slice(0, 5).map((result) => {
 			const item = document.createElement("li");
 			item.className = "exam-history-item";
-			if (result.motivo === "penalidade") item.dataset.penalty = "true";
-			const title = document.createElement("strong");
-			title.textContent = `${result.modalidade} · ${result.escopo}`;
-			const score = document.createElement("span");
-			score.className = "exam-history-score";
+			const label = document.createElement("span");
+			label.textContent = [formatDate(result.criadoEm), result.escopo].filter(Boolean).join(" · ");
+			const score = document.createElement("strong");
 			const percent = result.total ? Math.round((result.acertos / result.total) * 100) : 0;
-			score.textContent = `${result.acertos}/${result.total} acertos (${percent}%)`;
-			const meta = document.createElement("small");
-			meta.textContent = [
-				formatDateTime(result.criadoEm),
-				`${formatDuration(result.tempoGastoSeg || 0)} de prova`,
-				result.emBranco ? `${result.emBranco} em branco` : "",
-				reasons[result.motivo] || "",
-			].filter(Boolean).join(" · ");
-			item.append(title, score, meta);
+			score.textContent = `${result.acertos}/${result.total} · ${percent}%`;
+			item.append(label, score);
 			return item;
 		}));
 	}
