@@ -2240,7 +2240,7 @@ C redução da truculência belicista.
 D impunidade dos atos criminosos.
 E inibição dos choques civilizacionais.
 
-QUESTÃO 85
+QUESTÃO 85 (tem imagem)
 Produzida no Chile, no final da década de 1970,
 a imagem expressa um conflito entre culturas e sua
 presença em museus decorrente da
@@ -2433,12 +2433,12 @@ E Aquecer a casa e reduzir a perda de calor pelos corpos.
 
 QUESTÃO 95
 Glicólise é um processo que ocorre nas células, convertendo glicose em piruvato. Durante a prática de exercícios
-físicos que demandam grande quantidade de esforço, a glicose é completamente oxidada na presença de O2.
-Entretanto, em alguns casos, as células musculares podem sofrer um déficit de O2 e a glicose ser convertida em
+físicos que demandam grande quantidade de esforço, a glicose é completamente oxidada na presença de O₂.
+Entretanto, em alguns casos, as células musculares podem sofrer um déficit de O₂ e a glicose ser convertida em
 duas moléculas de ácido lático. As equações termoquímicas para a combustão da glicose e do ácido lático são,
 respectivamente, mostradas a seguir:
-C6H12O6 (s) + 6 O2 (g) → 6 CO2 (g) + 6 H2O (l) ∆cH = −2 800 kJ
-CH3CH(OH)COOH (s) + 3 O2 (g) → 3 CO2 (g) + 3 H2O (l) ∆cH = −1 344 kJ
+C₆H₁₂O₆ (s) + 6 O₂ (g) → 6 CO₂ (g) + 6 H₂O (l) ∆cH = −2 800 kJ
+CH₃CH(OH)COOH (s) + 3 O₂ (g) → 3 CO₂ (g) + 3 H₂O (l) ∆cH = −1 344 kJ
 O processo anaeróbico é menos vantajoso energeticamente porque
 A libera 112 kJ por mol de glicose.
 B libera 467 kJ por mol de glicose.
@@ -3352,11 +3352,11 @@ hidrogênio (H+).
 Para produzir a Hydrangea cor-de-rosa de maior
 valor comercial, deve-se preparar o solo de modo que
 x assuma
-A qualquer valor acima de 10−8.
-B qualquer valor positivo inferior a 10−7.
+A qualquer valor acima de 10⁻⁸.
+B qualquer valor positivo inferior a 10⁻⁷.
 C valores maiores que 7 e menores que 8.
 D valores maiores que 70 e menores que 80.
-E valores maiores que 10−8 e menores que 10−7.
+E valores maiores que 10⁻⁸ e menores que 10⁻⁷.
 
 QUESTÃO 138
 Uma pessoa, que perdeu um objeto pessoal quando
@@ -3393,11 +3393,11 @@ um diâmetro interno de 0,00011 mm.
 Disponível em: www.gripenet.pt. Acesso em: 2 nov. 2013 (adaptado).
 Em notação científica, o diâmetro interno do vírus
 influenza, em mm, é
-A 1,1 × 10-1
-B 1,1 × 10-2
-C 1,1 × 10-3
-D 1,1 × 10-4
-E 1,1 × 10-5
+A 1,1 × 10⁻¹
+B 1,1 × 10⁻²
+C 1,1 × 10⁻³
+D 1,1 × 10⁻⁴
+E 1,1 × 10⁻⁵
 
 QUESTÃO 141
 Em um jogo on-line, cada jogador procura subir
@@ -3440,7 +3440,7 @@ deseja ampliar essa área, mantendo seu formato
 circular, e aumentando, em 8 m, o diâmetro dessa
 região, mantendo o revestimento da parte já existente.
 O condomínio dispõe, em estoque, de material
-suficiente para pavimentar mais 100 m2 de área.
+suficiente para pavimentar mais 100 m² de área.
 O síndico do condomínio irá avaliar se esse material
 disponível será suficiente para pavimentar a região a
 ser ampliada.
@@ -3449,15 +3449,15 @@ A conclusão correta a que o síndico deverá chegar,
 considerando a nova área a ser pavimentada, é a de
 que o material disponível em estoque
 A será suficiente, pois a área da nova região a ser
-pavimentada mede 21 m2.
+pavimentada mede 21 m².
 B será suficiente, pois a área da nova região a ser
-pavimentada mede 24 m2.
+pavimentada mede 24 m².
 C será suficiente, pois a área da nova região a ser
-pavimentada mede 48 m2.
+pavimentada mede 48 m².
 D não será suficiente, pois a área da nova região a ser
-pavimentada mede 108 m2.
+pavimentada mede 108 m².
 E não será suficiente, pois a área da nova região a ser
-pavimentada mede 120 m2.
+pavimentada mede 120 m².
 
 QUESTÃO 143 (tem imagem)
 Os exercícios físicos são recomendados para o
@@ -3593,7 +3593,7 @@ especificações, rende 2,7 litros desse produto pronto
 para o uso. Uma pessoa será submetida a um tratamento
 estético em que deverá tomar um banho de imersão
 com esse produto numa banheira com capacidade de
-0,3 m3. Para evitar o transbordamento, essa banheira
+0,3 m³. Para evitar o transbordamento, essa banheira
 será preenchida em 80% de sua capacidade.
 Para esse banho, o número mínimo de embalagens
 desse cosmético é
@@ -3602,35 +3602,6 @@ B 12.
 C 89.
 D 112.
 E 134.
-
-QUESTÃO 149 (tem imagem)
-O slogan “Se beber não dirija”, muito utilizado em
-campanhas publicitárias no Brasil, chama a atenção
-para o grave problema da ingestão de bebida alcoólica
-por motoristas e suas consequências para o trânsito.
-A gravidade desse problema pode ser percebida
-observando como o assunto é tratado pelo Código de
-Trânsito Brasileiro. Em 2013, a quantidade máxima
-de álcool permitida no sangue do condutor de um
-veículo, que já era pequena, foi reduzida, e o valor
-da multa para motoristas alcoolizados foi aumentado.
-Em consequência dessas mudanças, observou-se
-queda no número de acidentes registrados em uma
-suposta rodovia nos anos que se seguiram às mudanças
-implantadas em 2013, conforme dados no quadro.
-
-(tem imagem)
-
-Suponha que a tendência de redução no número de
-acidentes nessa rodovia para os anos subsequentes seja
-igual à redução absoluta observada de 2014 para 2015.
-Com base na situação apresentada, o número de
-acidentes esperados nessa rodovia em 2018 foi de
-A 150.
-B 450.
-C 550.
-D 700.
-E 800.
 
 QUESTÃO 150
 Uma pessoa se interessou em adquirir um produto
@@ -3749,10 +3720,10 @@ contra a falsificação, as agências fiscalizadoras
 divulgaram que os cinco principais produtos de
 autopeças falsificados são: rolamento, pastilha de freio,
 caixa de direção, catalisador e amortecedor.
-Após uma grande apreensão, as peças falsas foram
-cadastradas utilizando-se a codificação:
 Disponível em: www.oficinabrasil.com.br.
 Acesso em: 25 ago. 2014 (adaptado).
+Após uma grande apreensão, as peças falsas foram
+cadastradas utilizando-se a codificação:
 1: rolamento, 2: pastilha de freio, 3: caixa de direção,
 4: catalisador e 5: amortecedor.
 Ao final obteve-se a sequência: 5, 4, 3, 2, 1, 2, 3, 4,
@@ -3811,7 +3782,7 @@ venda de imóveis.
 Um condomínio está sendo lançado em um novo
 bairro de uma cidade. Na maquete projetada pela
 construtora, em escala de 1 : 200, existe um reservatório
-de água com capacidade de 45 cm3.
+de água com capacidade de 45 cm³.
 Quando todas as famílias estiverem residindo
 no condomínio, a estimativa é que, por dia, sejam
 consumidos 30 000 litros de água.
@@ -3830,15 +3801,12 @@ uma rodovia percebeu que, ao colocar uma placa de
 propaganda de seu restaurante ao longo da rodovia, as
 vendas aumentaram. Pesquisou junto aos seus clientes
 e concluiu que a probabilidade de um motorista perceber
-uma placa de anúncio é 1
-2
-. Com isso, após autorização
+uma placa de anúncio é 1/2. Com isso, após autorização
 do órgão competente, decidiu instalar novas placas com
 anúncios de seu restaurante ao longo dessa rodovia, de
 maneira que a probabilidade de um motorista perceber
 pelo menos uma das placas instaladas fosse superior
-a 99
-100 .
+a 99/100.
 A quantidade mínima de novas placas de propaganda a
 serem instaladas é
 A 99.
@@ -3991,28 +3959,6 @@ C 12 cm.
 D 6 5 cm.
 E 12 2 cm
 
-QUESTÃO 167 (tem imagem)
-Os alunos de uma turma escolar foram divididos em
-dois grupos. Um grupo jogaria basquete, enquanto o
-outro jogaria futebol. Sabe-se que o grupo de basquete
-é formado pelos alunos mais altos da classe e tem
-uma pessoa a mais do que o grupo de futebol. A tabela
-seguinte apresenta informações sobre as alturas dos
-alunos da turma.
-
-(tem imagem)
-
-Os alunos P, J, F e M medem, respectivamente,
-1,65 m, 1,66 m, 1,67 m e 1,68 m, e as suas alturas não
-são iguais a de nenhum outro colega da sala.
-Segundo essas informações, argumenta-se que os
-alunos P, J, F e M jogaram, respectivamente,
-A basquete, basquete, basquete, basquete.
-B futebol, basquete, basquete, basquete.
-C futebol, futebol, basquete, basquete.
-D futebol, futebol, futebol, basquete.
-E futebol, futebol, futebol, futebol.
-
 QUESTÃO 168
 Uma empresa tem diversos funcionários. Um deles
 é o gerente, que recebe R$ 1 000,00 por semana.
@@ -4029,42 +3975,6 @@ C Y = 80X + 1 080.
 D Y = 160X + 840.
 E Y = 160X + 1 000.
 
-QUESTÃO 169 (tem imagem)
-Um aplicativo de relacionamentos funciona da
-seguinte forma: o usuário cria um perfil com foto e
-informações pessoais, indica as características dos
-usuários com quem deseja estabelecer contato e
-determina um raio de abrangência a partir da sua
-localização. O aplicativo identifica as pessoas que se
-encaixam no perfil desejado e que estão a uma distância
-do usuário menor ou igual ao raio de abrangência.
-Caso dois usuários tenham perfis compatíveis e estejam
-numa região de abrangência comum a ambos, o
-aplicativo promove o contato entre os usuários, o que é
-chamado de match.
-O usuário P define um raio de abrangência com
-medida de 3 km e busca ampliar a possibilidade de
-obter um match se deslocando para a região central da
-cidade, que concentra um maior número de usuários.
-O gráfico ilustra alguns bares que o usuário P costuma
-frequentar para ativar o aplicativo, indicados por
-I, II, III, IV e V. Sabe-se que os usuários Q, R e S,
-cujas posições estão descritas pelo gráfico, são
-compatíveis com o usuário P, e que estes definiram
-raios de abrangência respectivamente iguais a
-3 km, 2 km e 5 km.
-
-(tem imagem)
-
-Com base no gráfico e nas afirmações anteriores, em
-qual bar o usuário P teria a possibilidade de um match
-com os usuários Q, R e S, simultaneamente?
-A I
-B II
-C III
-D IV
-E V
-
 QUESTÃO 170
 A bula de um antibiótico infantil, fabricado na
 forma de xarope, recomenda que sejam ministrados,
@@ -4077,7 +3987,7 @@ em frascos de 10 mL, 50 mL, 100 mL, 250 mL e 500 mL.
 Os pais dessa criança decidiram comprar a quantidade
 exata de medicamento que precisará ser ministrada no
 tratamento, evitando a sobra de medicamento. Considere
-que 1 g desse medicamento ocupe um volume de 1 cm3.
+que 1 g desse medicamento ocupe um volume de 1 cm³.
 A capacidade do frasco, em mililitro, que esses pais
 deverão comprar é
 A 10.
@@ -4085,32 +3995,6 @@ B 50.
 C 100.
 D 250.
 E 500.
-
-QUESTÃO 172 (tem imagem)
-O gráfico a seguir mostra a evolução mensal das
-vendas de certo produto de julho a novembro de 2011.
-
-(tem imagem)
-
-Sabe-se que o mês de julho foi o pior momento da
-empresa em 2011 e que o número de unidades vendidas
-desse produto em dezembro de 2011 foi igual à média
-aritmética do número de unidades vendidas nos meses
-de julho a novembro do mesmo ano.
-O gerente de vendas disse, em uma reunião da
-diretoria, que, se essa redução no número de unidades
-vendidas de novembro para dezembro de 2011 se
-mantivesse constante nos meses subsequentes, as
-vendas só voltariam a ficar piores que julho de 2011
-apenas no final de 2012.
-O diretor financeiro rebateu imediatamente esse
-argumento mostrando que, mantida a tendência,
-isso aconteceria já em
-A janeiro.
-B fevereiro.
-C março.
-D abril.
-E maio.
 
 QUESTÃO 173
 Em um determinado ano, os computadores da receita federal de um país identificaram como inconsistentes
@@ -4175,7 +4059,7 @@ E 0,95.
 
 QUESTÃO 176
 Para construir uma piscina, cuja área total da
-superfície interna é igual a 40 m2, uma construtora
+superfície interna é igual a 40 m², uma construtora
 apresentou o seguinte orçamento:
 • R$ 10 000,00 pela elaboração do projeto;
 • R$ 40 000,00 pelos custos fixos;
@@ -4224,24 +4108,6 @@ B 2.
 C 4.
 D 5.
 E 8.
-
-QUESTÃO 178 (tem imagem)
-Um comerciante, que vende somente pastel, refrigerante em lata e caldo de cana em copos, fez um levantamento
-das vendas realizadas durante a semana. O resultado desse levantamento está apresentado no gráfico.
-
-(tem imagem)
-
-Ele estima que venderá, em cada dia da próxima semana, uma quantidade de refrigerante em lata igual à
-soma das quantidades de refrigerante em lata e caldo de cana em copos vendidas no respectivo dia da última
-semana. Quanto aos pastéis, estima vender, a cada dia da próxima semana, uma quantidade igual à quantidade
-de refrigerante em lata que prevê vender em tal dia. Já para o número de caldo de cana em copos, estima que as
-vendas diárias serão iguais às da última semana.
-Segundo essas estimativas, a quantidade a mais de pastéis que esse comerciante deve vender na próxima semana é
-A 20.
-B 27.
-C 44.
-D 55.
-E 71.
 
 QUESTÃO 179 (tem imagem)
 Nos seis cômodos de uma casa há sensores de presença posicionados de forma que a luz de cada cômodo

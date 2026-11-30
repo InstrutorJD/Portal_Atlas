@@ -105,6 +105,27 @@ function parseChoices(lines) {
 		: null;
 }
 
+// Referência bibliográfica do texto-base ("SOBRENOME, A. B. Título…" ou "… Disponível em: … Acesso em: …").
+// Começa numa dessas linhas e termina, em até 4 linhas, na que fecha com ano, "(adaptado)." ou "(fragmento).".
+// Também aceita a referência entre parênteses: "(Disponível em: … (adaptado).)".
+const CITATION_START = /^\s*\(?\s*(?:[A-ZÀ-Ý][A-ZÀ-Ý'’.\-]+(?:\s+[A-ZÀ-Ý'’.\-]+)*,\s+[A-ZÀ-Ý]\.|.*\bDisponível(?:\s+em:|\s*$))/;
+const CITATION_END = /(?:\b(?:1[5-9]|20)\d{2}|\((?:adaptado|adaptada|fragmento)\))\s*\.?\s*\)?\s*\.?\s*$/i;
+// "Disponível em: www.site.com." sem data de acesso.
+const CITATION_URL_END = /Disponível\s+em:\s*\S+\s*\)?\s*$/;
+const CITATION_MAX_LINES = 4;
+
+// Índice da última linha da referência que começa em `start`, ou -1 se não for uma referência.
+function citationEndIndex(lines, start) {
+	if (!CITATION_START.test(lines[start])) return -1;
+	const limit = Math.min(lines.length, start + CITATION_MAX_LINES);
+	for (let index = start; index < limit; index += 1) {
+		if (!lines[index].trim() || IMAGE_MARKER_LINE.test(lines[index])) return -1;
+		if (CITATION_END.test(lines[index])) return index;
+		if (CITATION_URL_END.test(lines[index]) && !/^\s*Acesso\b/i.test(lines[index + 1] || "")) return index;
+	}
+	return -1;
+}
+
 function questionHeaderTags(rest) {
 	return {
 		language: /ingl[êe]s/i.test(rest) ? "inglês" : /espanhol/i.test(rest) ? "espanhol" : null,
@@ -196,23 +217,31 @@ function parseQuestionFile(text, year, answerKey, options = {}) {
 			if (textBlock) blocks.push({ type: "text", text: textBlock });
 			buffer = [];
 		};
-		statementLines.forEach((line) => {
+		for (let lineIndex = 0; lineIndex < statementLines.length; lineIndex += 1) {
+			const line = statementLines[lineIndex];
 			if (IMAGE_MARKER_LINE.test(line)) {
 				flush();
 				if (imageSrc && !imagePlaced) {
 					blocks.push({ type: "image", src: imageSrc });
 					imagePlaced = true;
 				}
-				return;
+				continue;
+			}
+			const citationEnd = citationEndIndex(statementLines, lineIndex);
+			if (citationEnd !== -1) {
+				flush();
+				blocks.push({ type: "source", text: normalizeText(statementLines.slice(lineIndex, citationEnd + 1).join(" ")) });
+				lineIndex = citationEnd;
+				continue;
 			}
 			buffer.push(line);
-		});
+		}
 		flush();
 		if (imageSrc && !imagePlaced) blocks.unshift({ type: "image", src: imageSrc });
 		const shared = sharedTexts.find(({ from, to }) => number >= from && number <= to);
 		if (shared?.text) blocks.unshift({ type: "text", text: shared.text, shared: true });
 
-		const statement = normalizeText(blocks.filter((block) => block.type === "text").map((block) => block.text).join(" "));
+		const statement = normalizeText(blocks.filter((block) => block.type !== "image").map((block) => block.text).join(" "));
 		if (!statement) return skip("enunciado vazio");
 
 		questions.push({

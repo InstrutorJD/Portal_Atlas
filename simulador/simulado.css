@@ -634,6 +634,15 @@ html:fullscreen {
 	font-weight: 500;
 }
 
+/* Referência do texto-base: à direita, menor e discreta, como no caderno do ENEM. */
+.enem-simulator .question-citation {
+	margin-top: -4px;
+	font-size: 0.8em;
+	line-height: 1.45;
+	color: #6b7280;
+	text-align: right;
+}
+
 .enem-simulator .question-figure {
 	margin: 0;
 	padding: 12px;

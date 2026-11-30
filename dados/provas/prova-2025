@@ -2208,7 +2208,7 @@ D Peroxissomos.
 E Retículo endoplasmático liso.
 
 QUESTÃO 104
-A quantidade de CO2 na atmosfera da Terra aumentou em
+A quantidade de CO₂ na atmosfera da Terra aumentou em
 50%, e a temperatura está agora cerca de 1,2 °C mais quente
 em comparação ao século XIX. O ritmo de aumento da temperatura
 precisa diminuir se quisermos evitar as piores consequências das
@@ -2217,7 +2217,7 @@ precisa ser mantido em 1,5 °C até o ano 2100. No entanto, a menos
 que outras ações sejam tomadas, o planeta ainda pode aquecer
 mais de 2 °C até o final deste século. Na prática, os países precisam
 enfrentar as mudanças climáticas com ações mitigadoras, que
-reduzam tanto as emissões quanto os níveis de CO2 na atmosfera.
+reduzam tanto as emissões quanto os níveis de CO₂ na atmosfera.
 Um guia rápido para entender as mudanças climáticas.
 Disponível em: www.bbc.com. Acesso em: 6 dez. 2021 (adaptado).
 Qual ação mitigadora auxilia na remoção desse gás presente na
@@ -2343,7 +2343,7 @@ C Raquitismo.
 D Cegueira noturna.
 E Anemia perniciosa
 
-QUESTÃO 113
+QUESTÃO 113 (tem imagem)
 A Figura 1apresenta o esquema de um tubo de imagem em que
 um filamento, na posição A, libera elétrons por efeito termiônico.
 Esses elétrons formam um feixe estreito, que é acelerado por
@@ -2353,13 +2353,13 @@ região B, atingindo, em seguida, a parte interna da tela do tubo,
 a qual é recoberta por um material que emite luz ao receber o
 impacto dos elétrons.
 
-tem figura
+(tem imagem)
 
 Na Figura 2, a carga negativa representa o feixe de elétrons
 que é acelerado e, posteriormente, atinge um ponto da tela.
 O campo elétrico na região B apresenta a seguinte configuração:
 
-tem figura
+(tem imagem)
 
 Grupo de Reelaboração do Ensino de Física. Física 3:
 eletromagnetismo. São Paulo: Edusp, 2000 (adaptado).
@@ -2391,7 +2391,7 @@ C interferência e velocidade.
 D ressonância e timbre.
 E reflexão e amplitude.
 
-QUESTÃO 115
+QUESTÃO 115 (tem imagem)
 Em uma aula prática de química orgânica, um professor
 identificou os frascos de várias substâncias apenas por suas
 fórmulas moleculares. Em seguida, apresentou a representação
@@ -2402,7 +2402,7 @@ como incenso e no preparo de medicamentos. Finalmente, o
 professor solicitou que os alunos identificassem o frasco contendo
 a substância cânfora.
 
-tem figura
+(tem imagem)
 
 Borneol
 SANTOS, A. P. B. et al. Oxidação do borneol à cânfora com água sanitária:
@@ -2441,23 +2441,23 @@ puros, é necessário fazer a cloração do minério que contém
 dióxido de titânio, com o objetivo de separar esse óxido de
 outras substâncias presentes no minério. A principal reação
 química de cloração é representada por:
-TiO2 (s) + 2 Cl2 (g) TiCl4 (g) + O2 (g) ΔH = +175 kJ/mol
+TiO₂ (s) + 2 Cl₂ (g) ⇌ TiCl₄ (g) + O₂ (g) ΔH = +175 kJ/mol
 Depois da cloração, o tetracloreto de titânio é condensado
 e convertido, novamente, a dióxido de titânio.
 Após o sistema atingir o equilíbrio químico, como a formação
-do TiCl4 pode ser favorecida?
+do TiCl₄ pode ser favorecida?
 A Aumentando a pressão total do sistema.
 B Diminuindo a temperatura do sistema.
-C Aumentando a pressão parcial de O2.
-D Aumentando a pressão parcial de Cl2.
-E Variando a quantidade de TiO2.
+C Aumentando a pressão parcial de O₂.
+D Aumentando a pressão parcial de Cl₂.
+E Variando a quantidade de TiO₂.
 
 QUESTÃO 118
-A laje de um depósito de bebidas tem 50 m2 de área útil de
+A laje de um depósito de bebidas tem 50 m² de área útil de
 armazenamento e foi projetada para suportar pressões de até
 104 Pa. O gerente do estabelecimento pretende armazenar um
-produto cuja densidade é 1 250 kg/m3.
-Considere a aceleração da gravidade igual a 10 m/s2.
+produto cuja densidade é 1 250 kg/m³.
+Considere a aceleração da gravidade igual a 10 m/s².
 A altura máxima, em metro, de empilhamento do produto que
 essa laje é capaz de suportar é
 A 0,16 m.
@@ -2466,7 +2466,7 @@ C 0,80 m.
 D 1,60 m.
 E 8,00 m.
 
-QUESTÃO 119
+QUESTÃO 119 (tem imagem) (tem imagem nas alternativas)
 Em uma comunidade rural, os moradores utilizam uma
 bomba-d’água alimentada por 100 V de tensão contínua,
 podendo variar em até 5 V. Um eletrotécnico pretende instalar
@@ -2477,7 +2477,7 @@ idênticas e cada uma apresenta tensão de operação igual a
 considerando que a placa descrita é um gerador não ideal, em
 circuito aberto ela pode ser representada conforme a figura:
 
-tem figura
+(tem imagem)
 
 O eletrotécnico construiu um circuito que permite à
 bomba-d’água operar corretamente com o menor número
@@ -2487,13 +2487,13 @@ gerador não ideal, com a especificação das correspondentes
 características elétricas.
 O diagrama que representa o circuito construído pelo
 eletrotécnico é:
-A tem figura
-B tem figura
-C tem figura
-D tem figura
-E tem figura
+A (imagem)
+B (imagem)
+C (imagem)
+D (imagem)
+E (imagem)
 
-QUESTÃO 120
+QUESTÃO 120 (tem imagem)
 A figura ilustra as informações contidas no manual de um
 sistema de alarme que utiliza transmissores e receptores de
 radiação eletromagnética para a detecção de movimento.
@@ -2505,7 +2505,7 @@ cuja espessura típica é 20 cm. São indicados cinco possíveis
 movimentos de um invasor e suas velocidades típicas, que devem
 ser observadas para a escolha do tempo de resposta.
 
-tem figura
+(tem imagem)
 
 Manual de referência e instalação: sensor de barreira ativo.
 Disponível em: cs.ind.br. Acesso em: 2 dez. 2021 (adaptado).
@@ -2535,7 +2535,7 @@ C óleo de soja.
 D sal de cozinha.
 E bicarbonato de sódio.
 
-QUESTÃO 122
+QUESTÃO 122 (tem imagem)
 O aquecimento em fogões por indução utiliza bobinas
 para produzir um campo magnético variável. Essa bobina se
 localiza abaixo do vidro cerâmico sobre o qual a panela se apoia.
@@ -2543,7 +2543,7 @@ O mecanismo aquece apenas a panela que se encontra na zona
 de cozimento, o que é uma das principais vantagens em relação
 ao uso do fogão a gás ou de resistência elétrica.
 
-tem figura
+(tem imagem)
 
 PEREIRA, A. B. et al. Fogões de indução: montagem e testes de um circuito
 disponível. Disponível em: https://publicacoes.fatecsertaozinho.edu.br.
@@ -2585,12 +2585,12 @@ enfim, mergulhar o objeto de prata enegrecido. Em cerca de
 três minutos, a prata volta à coloração original. As seguintes
 semirreações e os respectivos potenciais-padrão de redução
 são úteis para a compreensão dos fenômenos ocorridos.
-Ag2S (s) + 2 e− → 2 Ag (s) + S2−
+Ag₂S (s) + 2 e⁻ → 2 Ag (s) + S²⁻
  (aq)
-O2 (g) + 4 H+
- (aq) + 4 e− → 2 H2O (l)
-Al3+
- (aq) + 3 e− → Al (s)
+O₂ (g) + 4 H⁺
+ (aq) + 4 e⁻ → 2 H₂O (l)
+Al³⁺
+ (aq) + 3 e⁻ → Al (s)
 −0,69 V
 +1,23 V
 −1,68 V
@@ -2618,11 +2618,11 @@ três gases distintos, que são os responsáveis pelo crescimento
 da massa. A decomposição do bicarbonato de amônio ocorre
 conforme a equação química apresentada e, nas condições do
 cozimento, seu rendimento é de 80%.
-NH4HCO3 (s) → NH3 (g) + CO2 (g) + H2O (g)
+NH₄HCO₃ (s) → NH₃ (g) + CO₂ (g) + H₂O (g)
 Considere que a mistura dos gases se comporta como gás
 ideal nas condições de cozimento utilizadas pela chefe.
-Dados: Massa molar do NH4HCO3 = 79 g ⋅ mol−1 e
-R = 0,082 atm ⋅ L ⋅ mol−1 ⋅ K−1
+Dados: Massa molar do NH₄HCO₃ = 79 g ⋅ mol⁻¹ e
+R = 0,082 atm ⋅ L ⋅ mol⁻¹ ⋅ K⁻¹
 .
 A massa, em grama, de bicarbonato de amônio que ela deve
 utilizar é mais próxima de
@@ -2632,7 +2632,7 @@ C 5,9 g.
 D 6,8 g.
 E 8,9 g.
 
-QUESTÃO 126
+QUESTÃO 126 (tem imagem)
 Segundo o princípio da independência dos movimentos, de
 Galileu, sempre que a velocidade resultante de um corpo puder
 ser decomposta em duas ou mais componentes perpendiculares
@@ -2648,7 +2648,7 @@ no instante da decolagem, começa a soprar um vento cujo
 vetor velocidade tem componentes 30 km/h para Leste,
 20 km/h para Sul e 1 km/h de cima para baixo.
 
-tem figura
+(tem imagem)
 
 Durante a ação do vento, a velocidade v que o piloto deve
 estabelecer em relação ao ar para que o avião chegue à posição
@@ -2659,7 +2659,7 @@ C 200km/h para Oeste, 200km/h para Norte e 10km/h para cima.
 D 170 km/h para Leste, 220 km/h para Norte e 11 km/h para cima.
 E 170 km/h para Leste, 180 km/h para Norte e 11 km/h para cima.
 
-QUESTÃO 127
+QUESTÃO 127 (tem imagem nas alternativas)
 Nos processos de transformação e reciclagem de recursos
 naturais, as velocidades das reações químicas são estudadas pela
 cinética química. Uma reação A → B é realizada na presença
@@ -2669,13 +2669,13 @@ variação de energia ao longo dessa reação, a linha contínua
 representa o avanço da reação na ausência da enzima, e a linha
 pontilhada, na presença da enzima.
 O gráfico que representa a situação descrita é:
-A tem figura
-B tem figura
-C tem figura
-D tem figura
-E tem figura
+A (imagem)
+B (imagem)
+C (imagem)
+D (imagem)
+E (imagem)
 
-QUESTÃO 128
+QUESTÃO 128 (tem imagem)
 A resistência de um fio de platina pode ser usada para
 medir temperaturas entre 0 °C e 100 °C e já foi utilizada como
 referência para a escala internacional de temperatura. Para
@@ -2685,7 +2685,7 @@ R(T) = A + BT, em que T é a temperatura e A e B são constantes.
 O gráfico apresenta a dependência da resistência em função
 da temperatura para cinco diferentes sensores.
 
-tem figura
+(tem imagem)
 
 Os sensores que apresentam maior sensibilidade são
 A 1 e 2.
@@ -2694,11 +2694,11 @@ C 2 e 3.
 D 2 e 4.
 E 2 e 5.
 
-QUESTÃO 129
+QUESTÃO 129 (tem imagem)
 O ácido úsnico é retirado de liquens e foi testado contra
 diversas espécies, conforme o quadro.
 
-tem figura
+(tem imagem)
 
 Teste Resultado
 Aedes aegypti (larvas) Baixa eficiência
@@ -2713,7 +2713,7 @@ C coqueluche.
 D tuberculose.
 E dengue.
 
-QUESTÃO 130
+QUESTÃO 130 (tem imagem nas alternativas)
 Em sua maioria, os equipamentos eletrônicos domésticos
 demandam baixa potência elétrica em corrente contínua.
 Para alimentá-los, uma fonte externa ou embutida transforma
@@ -2729,21 +2729,21 @@ fonte ao aparelho, a associação de um resistor de proteção RP,
 de potência adequada, se faz necessária.
 A configuração adequada do circuito e o valor do resistor de
 proteção, em relação ao valor da resistência do equipamento, são:
-A tem figura.
-B tem figura.
-C tem figura.
-D tem figura.
-E tem figura.
+A (imagem).
+B (imagem).
+C (imagem).
+D (imagem).
+E (imagem).
 
 QUESTÃO 131
 O Brasil é o maior produtor mundial de nióbio (massa
-molar = 93 g mol−1), metal utilizado na fabricação de
+molar = 93 g mol⁻¹), metal utilizado na fabricação de
 vários tipos de aço: automotivos, estruturais e inoxidáveis.
 O processo utilizado na produção do nióbio é a redução
-aluminotérmica de Nb2O5 com excesso de 10% de Al (massa
-molar = 27 g mol−1), em relação à quantidade estequiométrica
+aluminotérmica de Nb₂O₅ com excesso de 10% de Al (massa
+molar = 27 g mol⁻¹), em relação à quantidade estequiométrica
 da reação, representada pela equação química:
-3 Nb2O5 (s) + 10 Al (s) → 6 Nb (s) + 5 Al2O3 (s)
+3 Nb₂O₅ (s) + 10 Al (s) → 6 Nb (s) + 5 Al₂O₃ (s)
 Uma engenheira metalúrgica estimou a massa de alumínio
 necessária para produzir 9,3 kg de nióbio, nas condições descritas,
 para a produção de um lote de peças de aço encomendado por
@@ -2778,7 +2778,7 @@ C 140 dB.
 D 400 dB.
 E 800 dB.
 
-QUESTÃO 133
+QUESTÃO 133 (tem imagem)
 O despejo acidental de óleo nos oceanos tem ocasionado
 incontáveis prejuízos à vida marinha e à economia de regiões
 costeiras. Métodos tradicionais de tratamento do despejo geram
@@ -2792,7 +2792,7 @@ polímero e a última é um surfactante, conforme apresentado
 na figura.
 Representação esquemática do dispositivo
 
-tem figura
+(tem imagem)
 
 BROWN, P. S.; BHUSHAN, B. Mechanically durable, superoleophobic
 coatings prepared by layer-by-layer technique for anti-smudge
@@ -2805,7 +2805,7 @@ C nas nanopartículas de sílica.
 D na camada inferior de polímero.
 E na malha de aço.
 
-QUESTÃO 134
+QUESTÃO 134 (tem imagem)
 Alguns hormônios sexuais têm ganhado notável atenção nos
 últimos anos por suas concentrações cada vez maiores no solo e
 na água em todo o mundo. O motivo da preocupação é porque,
@@ -2820,7 +2820,7 @@ grupos presentes em suas estruturas, representando um grande
 risco para os ambientes aquáticos. As figuras a seguir apresentam
 as estruturas de alguns desses hormônios.
 
-tem figura
+(tem imagem)
 
 MUHAMMAD, A. et al. Environmental Impact of Estrogens
 on Human, Animal and Plant Life: a Critical Review.
@@ -2833,7 +2833,7 @@ C Estrona.
 D Novestrol.
 E Noretindrona.
 
-QUESTÃO 135
+QUESTÃO 135 (tem imagem) (tem imagem nas alternativas)
 A icterícia é uma doença que acomete recém-nascidos e
 pode ser tratada com um método de fototerapia conhecido como
 banho de luz, que consiste na exposição do recém-nascido a uma
@@ -2851,18 +2851,18 @@ apresenta a evolução da coloração do sensor, mostrando que a
 frequência da luz emitida por ele aumenta em função do tempo de
 exposição à luz azul.
 
-tem imagens
+(tem imagem)
 
 SILVA, M. M. et al. Fabricação de sensor orgânico flexível para aplicação
 em terapia com luz azul. Tecnol. Metal. Mater. Miner.,
 n. 3, jul.-set. 2011 (adaptado).
 Os espectros de fotoluminescência do sensor no início e no final
 do tratamento estão esboçados no gráfico:
-A tem figura.
-B tem figura.
-C tem figura.
-D tem figura.
-E tem figura.
+A (imagem).
+B (imagem).
+C (imagem).
+D (imagem).
+E (imagem).
 
 MATEMÁTICA E SUAS TECNOLOGIAS
 
@@ -2870,7 +2870,7 @@ QUESTÃO 136
 Uma pessoa pretende instalar um kit de gás natural veicular (GNV) em seu carro. Na loja que escolheu para realizar a compra
 e instalação desse kit, havia cinco modelos de cilindro para armazenamento do gás, cujas capacidades, em metro cúbico, eram,
 respectivamente: 10, 14, 17, 21 e 25. O preço do cilindro é proporcional à sua capacidade. Esse carro rodará 30 km diariamente,
-7 dias por semana, e o consumo do GNV é de 1 m3 a cada 13 km rodados. A pessoa escolherá o modelo de cilindro de menor
+7 dias por semana, e o consumo do GNV é de 1 m³ a cada 13 km rodados. A pessoa escolherá o modelo de cilindro de menor
 preço e que garanta apenas um abastecimento semanal.
 Nessas condições, qual será a capacidade, em metro cúbico, do cilindro escolhido por essa pessoa?
 A 10
@@ -2879,7 +2879,7 @@ C 17
 D 21
 E 25
 
-QUESTÃO 137
+QUESTÃO 137 (tem imagem)
 A reportagem de uma revista abordou o uso de redes sociais pelos internautas brasileiros. Alguns dos dados apurados pela
 reportagem estão apresentados no infográfico.
 Perfil dos brasileiros nas redes sociais
@@ -2892,23 +2892,23 @@ C 40/100
 D 40/90
 E 46/90
 
-QUESTÃO 138
+QUESTÃO 138 (tem imagem) (tem imagem nas alternativas)
 Em um jogo de computador, um cubo se encontra inicialmente posicionado conforme indicado na figura.
 
-tem figura
+(tem imagem)
 
 Cada deslocamento efetuado por esse cubo se dá sempre em uma das direções definidas pelos três eixos coordenados.
 Ao se movimentar a partir da posição inicial, esse cubo se aproximou 3 unidades do plano yz, se afastou 5 unidades do plano xz
 e se aproximou 4 unidades do plano xy.
 A figura que apresenta as projeções ortogonais desse cubo sobre os três planos coordenados, após efetuar as movimentações
 descritas, é
-A tem figura.
-B tem figura.
-C tem figura.
-D tem figura.
-E tem figura.
+A (imagem).
+B (imagem).
+C (imagem).
+D (imagem).
+E (imagem).
 
-QUESTÃO 139
+QUESTÃO 139 (tem imagem)
 No entorno de uma lagoa circular, cujo raio mede 1 km,
 há um uma ciclovia. Devido aos frequentes roubos de bicicleta,
 a prefeitura planeja alocar policiais em posições estratégicas
@@ -2964,7 +2964,7 @@ C 20 300
 D 20 400
 E 20 600
 
-QUESTÃO 142
+QUESTÃO 142 (tem imagem)
 Uma empresa de tecnologia vai padronizar a velocidade de
 conexão de internet que oferece a seus clientes em dez cidades.
 A direção da empresa decide que seu novo padrão de velocidade de
@@ -2972,7 +2972,7 @@ referência será a mediana dos valores das velocidades de referência
 de conexões nessas dez cidades. Esses valores, em megabyte
 por segundo (MB/s), são apresentados no quadro.
 
-tem figura
+(tem imagem)
 
 A velocidade de referência, em megabyte por segundo, a ser
 adotada por essa empresa é
@@ -2982,13 +2982,13 @@ C 380.
 D 390.
 E 400.
 
-QUESTÃO 143
+QUESTÃO 143 (tem imagem)
 Na cantina de uma escola, há cinco alimentos vendidos em
 pacotes com diferentes quantidades de porções.
 As informações nutricionais contidas nos rótulos desses
 produtos estão indicadas nas imagens.
 
-tem imagens
+(tem imagem)
 
 Uma estudante opta sempre pelo alimento com a menor
 quantidade total de sódio por pacote.
@@ -3018,7 +3018,7 @@ C 6
 D 4
 E 3
 
-QUESTÃO 145
+QUESTÃO 145 (tem imagem)
 Pesquisas na área de neurobiologia confirmam que a prática
 meditativa é responsável por diminuir consideravelmente
 a frequência respiratória para praticantes avançados, que,
@@ -3031,7 +3031,7 @@ no instante t1, no qual se inicia a prática meditativa; e (f2), a
 frequência no instante t2, a partir do qual esta se estabiliza
 durante a meditação.
 
-tem figura
+(tem imagem)
 
 Disponível em: www.redepsi.com.br. Acesso em: 3 dez. 2018 (adaptado).
 A partir do instante t1, em que se inicia a prática meditativa,
@@ -3059,11 +3059,11 @@ C 0,52
 D 1,02
 E 1,42
 
-QUESTÃO 147
+QUESTÃO 147 (tem imagem)
 Uma escola de idiomas oferece cursos de inglês, espanhol, francês e alemão. Os gráficos apresentam a distribuição percentual
 das matrículas, por idioma, em 2023, e a distribuição da quantidade de matrículas, por idioma, em 2024.
 
-tem figuras
+(tem imagem)
 
 Para planejar as atividades de 2025, o gerente da escola estimou que o total de matrículas será o mesmo de 2024, e a distribuição
 percentual das matrículas, por idioma, será igual à registrada em 2023.
@@ -3074,13 +3074,13 @@ C 20.
 D 22.
 E 40.
 
-QUESTÃO 148
+QUESTÃO 148 (tem imagem)
 O controle remoto de um carrinho de brinquedo vem equipado com uma tela que ajusta automaticamente a escala empregada
 na exibição de cada deslocamento. A tela apresenta a imagem do deslocamento, a escala utilizada na geração dessa imagem e
 o comprimento desse deslocamento, em centímetro, em conformidade com a escala empregada. As figuras representam a tela
 do controle remoto exibindo os dados de cinco deslocamentos realizados por esse carrinho.
 
-tem figuras
+(tem imagem)
 
 A opção que indica o deslocamento de maior comprimento realizado pelo carrinho de brinquedo é
 A I.
@@ -3089,14 +3089,14 @@ C III.
 D IV.
 E V.
 
-QUESTÃO 149
+QUESTÃO 149 (tem imagem)
 A cúpula pentagonal giralongada é um poliedro de Johnson,
 cujas faces são polígonos regulares, mas que não é um poliedro
 de Platão, de Arquimedes, prisma ou antiprisma.
 As figuras apresentam esse poliedro em duas posições e
 uma de suas planificações.
 
-tem figuras
+(tem imagem)
 
 Quantos vértices tem esse poliedro?
 A 21

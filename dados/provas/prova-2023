@@ -2560,12 +2560,11 @@ E capacidade de voo em grandes altitudes.
 QUESTÃO 96
 Existe no comércio um produto antimofo constituído por
 uma embalagem com tampa perfurada contendo cloreto
-de cálcio anidro, CaCl2. Uma vez aberto o lacre, essa
+de cálcio anidro, CaCl₂. Uma vez aberto o lacre, essa
 substância absorve a umidade ambiente, transformando-se
-em cloreto de cálcio di-hidratado, CaCl2
-⋅2H2O.
-Considere a massa molar da água igual a 18 g mol−1, e a
-massa molar do cloreto de cálcio anidro igual a 111 g mol−1.
+em cloreto de cálcio di-hidratado, CaCl₂⋅2H₂O.
+Considere a massa molar da água igual a 18 g mol⁻¹, e a
+massa molar do cloreto de cálcio anidro igual a 111 g mol⁻¹.
 Na hidratação da substância presente no antimofo, o
 ganho percentual, em massa, é mais próximo de
 A 14%
@@ -2588,9 +2587,9 @@ amadureceram mais rapidamente.
 A aceleração desse processo é causada por
 A acúmulo de gás etileno.
 B redução da umidade do ar.
-C aumento da concentração de CO2.
+C aumento da concentração de CO₂.
 D diminuição da intensidade luminosa.
-E isolamento do contato com O2
+E isolamento do contato com O₂
  atmosférico.
 
 QUESTÃO 98
@@ -2805,8 +2804,7 @@ Uma academia decide trocar gradualmente seus
 aparelhos de musculação. Agora, os frequentadores
 que utilizam os aparelhos do tipo 1 podem também
 utilizar os aparelhos do tipo 2, representados na figura,
-para elevar cargas correspondentes às massas M1
- e M2,
+para elevar cargas correspondentes às massas M₁ e M₂,
 com velocidade constante. A fim de que o exercício seja
 realizado com a mesma força F, os usuários devem ser
 orientados a respeito da relação entre as cargas nos dois
@@ -2815,16 +2813,10 @@ direção das forças, enquanto a polia móvel divide as forças.
 Em ambos os aparelhos, considere as cordas
 inextensíveis, as massas das polias e das cordas desprezíveis
 e que não há dissipação de energia
-Para essa academia, qual deve ser a razão M
-M
-2
-1
- informada
+Para essa academia, qual deve ser a razão M₂/M₁ informada
 aos usuários?
-A 1
-4
-B 1
-2
+A 1/4
+B 1/2
 C 1
 D 2
 E 4
@@ -2886,13 +2878,13 @@ possibilitam conectar dois dispositivos distanciados até 10 m. Considere que es
 fontes puntiformes que emitem ondas eletromagnéticas esféricas e que a intensidade do sinal é calculada pela
 potência por unidade de área. Considere 3 como valor aproximado para π.
 Para que o sinal de bluetooth seja detectado pelas antenas, o valor mínimo de sua intensidade, em W
-m2 , é mais
+m² , é mais
 próximo de
-A 2,0 × 10–6.
-B 2,0 × 10–5.
-C 2,4 × 10–5.
-D 2,4 × 10–3.
-E 2,4 × 10–1.
+A 2,0 × 10⁻⁶.
+B 2,0 × 10⁻⁵.
+C 2,4 × 10⁻⁵.
+D 2,4 × 10⁻³.
+E 2,4 × 10⁻¹.
 
 QUESTÃO 114 (tem imagem)
 Uma equipe de segurança do transporte de uma empresa
@@ -2900,14 +2892,14 @@ avalia o comportamento das tensões que aparecem em duas
 cordas, 1 e 2, usadas para prender uma carga de massa
 M = 200 kg na carroceria, conforme a ilustração. Quando o
 caminhão parte do repouso, sua aceleração é constante
-e igual a 3 m/s2
+e igual a 3 m/s²
  e, quando ele é freado bruscamente, sua
-frenagem é constante e igual a 5 m/s2. Em ambas as
+frenagem é constante e igual a 5 m/s². Em ambas as
 situações, a carga encontra-se na iminência de movimento,
 e o sentido do movimento do caminhão está indicado na
 figura. O coeficiente de atrito estático entre a caixa e o
 assoalho da carroceria é igual a 0,2. Considere a aceleração
-da gravidade igual a 10 m/s2
+da gravidade igual a 10 m/s²
 , as tensões iniciais nas cordas
 iguais a zero e as duas cordas ideais.
 Nas situações de aceleração e frenagem do caminhão,
@@ -3135,7 +3127,7 @@ farmacológica, deve ser capaz de atingir o local de ação. Para tanto, essa mo
 as membranas celulares e ser solúvel no plasma sanguíneo (sistema aquoso). Para os fármacos cujas estruturas são
 formadas por cadeias carbônicas longas contendo pelo menos um grupamento amino, um recurso tecnológico empregado
 é sua conversão no cloridrato correspondente. Essa conversão é representada, de forma genérica, pela equação química:
-R3N + HCl (R3NH)+Cl–
+R₃N + HCl → (R₃NH)⁺Cl⁻
 O aumento da eficiência de circulação do fármaco no sangue, promovido por essa conversão, deve-se ao incremento
 de seu(sua)
 A basicidade.
@@ -3148,9 +3140,9 @@ QUESTÃO 127 (tem imagem)
 Toxicidade do cianeto
 A produção de ATP depende do gradiente de prótons gerado pela cadeia respiratória. Nessas reações, os elétrons
 provenientes da oxidação do NADH em NAD+ percorrem a cadeia até chegarem à citocromo c oxidase reduzindo o
-Fe3+ a Fe2+. O oxigênio atua como aceptor final desses elétrons formando água. O cianeto é uma espécie química
-altamente tóxica que tem grande afinidade pelo Fe3+. Quando células são expostas ao cianeto, ele se liga ao sítio de
-Fe3+ da citocromo c oxidase, impedindo a sua conversão em Fe2+ e bloqueando a cadeia respiratória.
+Fe³⁺ a Fe²⁺. O oxigênio atua como aceptor final desses elétrons formando água. O cianeto é uma espécie química
+altamente tóxica que tem grande afinidade pelo Fe³⁺. Quando células são expostas ao cianeto, ele se liga ao sítio de
+Fe³⁺ da citocromo c oxidase, impedindo a sua conversão em Fe²⁺ e bloqueando a cadeia respiratória.
 Esse bloqueio aumenta a concentração celular de
 A ATP.
 B água.
@@ -3177,7 +3169,7 @@ E propagarem-se com velocidades diferentes.
 QUESTÃO 129 (tem imagem)
 O Aldrin é um inseticida agrícola organoclorado
 sintético de baixa polaridade, cuja estrutura molecular
-simétrica, de fórmula C12H8Cl6, está representada na
+simétrica, de fórmula C₁₂H₈Cl₆, está representada na
 figura. Introduzido na agricultura a partir da década de
 1950, esse composto apresenta alta persistência no meio
 ambiente e acumulação nos organismos, sendo danoso
@@ -3232,7 +3224,7 @@ açúcar. O refrigerante comum contém basicamente
 já o refrigerante diet tem água carbonatada e adoçantes,
 cujas massas são muito pequenas.
 CAVAGIS, A. D. M.; PEREIRA, E. A.; OLIVEIRA, L. C. Um método simples para avaliar o teor
-de sacarose e CO2
+de sacarose e CO₂
  em refrigerantes. Química Nova na Escola, n. 3, ago. 2014 (adaptado).
 Entre as duas versões apresentadas, o refrigerante
 comum possui
@@ -3418,16 +3410,11 @@ seu nome; para cada estudante de segundo ano, dois cartões com seu nome; e, par
 três cartões com seu nome. Foram inscritos 200 estudantes de primeiro ano, 150 de segundo ano e 100 de terceiro
 ano. Todos os cartões têm a mesma probabilidade de serem sorteados.
 Qual a probabilidade de o vencedor do sorteio ser um estudante de terceiro ano?
-A 1
-2
-B 1
-3
-C 1
-8
-D 2
-9
-E 3
-8
+A 1/2
+B 1/3
+C 1/8
+D 2/9
+E 3/8
 
 QUESTÃO 142
 A água utilizada pelos 75 moradores de um vilarejo provém de um reservatório de formato cilíndrico circular reto
@@ -3561,22 +3548,21 @@ mastro. Cada cabo de aço ficará perfeitamente esticado,
 com uma extremidade num ponto P do mastro, a uma
 altura h do solo, e a outra extremidade, num ponto no
 chão, como mostra a figura.
-Os cabos de aço formam um ângulo a com o plano
+Os cabos de aço formam um ângulo α com o plano
 do chão.
 Por medida de segurança, há apenas três opções de
 instalação:
-• opção I: h = 11 m e a = 30°
-• opção II: h = 12 m e a = 45°
-• opção III: h = 18 m e a = 60°
+• opção I: h = 11 m e α = 30°
+• opção II: h = 12 m e α = 45°
+• opção III: h = 18 m e α = 60°
 A opção a ser escolhida é aquela em que a medida
 dos cabos seja a menor possível.
 Qual será a medida, em metro, de cada um dos cabos a
 serem instalados?
-A 22 3
-3
-B 11 2
-C 12 2
-D 12 3
+A 22√3/3
+B 11√2
+C 12√2
+D 12√3
 E 22
 
 QUESTÃO 149 (tem imagem)
@@ -3646,7 +3632,7 @@ funcionário opera e o nível N de intensidade do som,
 medido em decibel (dB), a que o operário é exposto,
 sendo N = log10I 10 − log10I 10
 0 , I a intensidade do som e
-I0 = 10−12 W/m2.
+I₀ = 10⁻¹² W/m².
 Disponível em: www.sofisica.com.br. Acesso em: 8 jul. 2015 (adaptado).
 Quando o som é considerado baixo, ou seja,
 N = 48 dB ou menos, deve ser utilizada a medida
@@ -3659,8 +3645,8 @@ preventiva a ser usada é a III. Se N estiver no intervalo
 utilizada a medida preventiva IV. E se o som é considerado
 muito alto, com N maior que 115 dB, deve-se utilizar a
 medida preventiva V.
-Uma nova máquina, com I = 8 × 10−8
- W/m2
+Uma nova máquina, com I = 8 × 10⁻⁸
+ W/m²
 , foi adquirida
 e será classificada de acordo com o nível de ruído
 que produz.
@@ -3952,77 +3938,43 @@ urna serão apenas aquelas cujos números formam, com o
 algarismo já sorteado, um número de 01 a 55.
 As probabilidades de os candidatos de inscrição número
 50 e 02 serem sorteados são, respectivamente,
-A 1
-50
-1
-60
-e
-B 1
-50
-1
-50
-e
-C 1
-50
-1
-10
-e
-D 1
-55
-1
-54
-e
-E 1
-100
-1
-100
-e
+A 1/50 e 1/60
+B 1/50 e 1/50
+C 1/50 e 1/10
+D 1/55 e 1/54
+E 1/100 e 1/100
 
 QUESTÃO 169 (tem imagem)
 O esquema mostra como a intensidade luminosa
 decresce com o aumento da profundidade em um rio,
-sendo L0
- a intensidade na sua superfície.
+sendo L₀ a intensidade na sua superfície.
 Considere que a intensidade luminosa diminui, a cada
 metro acrescido na profundidade, segundo o mesmo
 padrão do esquema.
 A intensidade luminosa correspondente à profundidade
 de 6 m é igual a
-A 1
-9
-L0
-B 16
-27
-L0
-C 32
-243
-L0
-D 64
-729
-L0
-E 128
-2187
-L0
+A (1/9) L₀
+B (16/27) L₀
+C (32/243) L₀
+D (64/729) L₀
+E (128/2187) L₀
 
 QUESTÃO 170
 Analisando as vendas de uma empresa, o gerente
 concluiu que o montante diário arrecadado, em milhar de real,
-poderia ser calculado pela expressão V x x     x 
-2
-4
-10 105,
+poderia ser calculado pela expressão V(x) = x²/4 − 10x + 105,
 em que os valores de x representam os dias do mês,
 variando de 1 a 30.
 Um dos fatores para avaliar o desempenho mensal
-da empresa é verificar qual é o menor montante diário V0
+da empresa é verificar qual é o menor montante diário V₀
 arrecadado ao longo do mês e classificar o desempenho
 conforme as categorias apresentadas a seguir, em que as
 quantidades estão expressas em milhar de real.
-• Ótimo: V0 ≥ 24
-• Bom: 20 ≤ V0 < 24
-• Normal: 10 ≤ V0 < 20
-• Ruim: 4 ≤ V0 < 10
-• Péssimo: V0 < 4
+• Ótimo: V₀ ≥ 24
+• Bom: 20 ≤ V₀ < 24
+• Normal: 10 ≤ V₀ < 20
+• Ruim: 4 ≤ V₀ < 10
+• Péssimo: V₀ < 4
 No caso analisado, qual seria a classificação do
 desempenho da empresa?
 A Ótimo.

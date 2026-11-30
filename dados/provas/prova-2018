@@ -2298,8 +2298,8 @@ constituída de um pequeno vaso de barro (argila) no qual
 foram instalados um tubo de cobre, uma barra de ferro
 (aparentemente corroída por ácido) e uma tampa de
 betume (asfalto), conforme ilustrado. Considere os
-potenciais-padrão de redução: E (Fe2+|Fe) = −0,44 V;
-E (H+|H2) = 0,00 V; e E (Cu2+|Cu) = +0,34 V.
+potenciais-padrão de redução: E (Fe²⁺|Fe) = −0,44 V;
+E (H⁺|H₂) = 0,00 V; e E (Cu²⁺|Cu) = +0,34 V.
 Nessa suposta pilha, qual dos componentes atuaria como
 cátodo?
 A A tampa de betume.
@@ -2401,18 +2401,11 @@ ABNT. NBR 7500: identificação para o transporte terrestre, manuseio, movimenta
 armazenamento de produtos. Rio de Janeiro, 2004 (adaptado).
 Considerando a identificação apresentada no caminhão,
 o código 1005 corresponde à substância
-A eteno (C2
-H4
-).
-B nitrogênio (N2
-).
-C amônia (NH3
-).
-D propano (C3
-H8
-).
-E dióxido de carbono (CO2
-).
+A eteno (C₂H₄).
+B nitrogênio (N₂).
+C amônia (NH₃).
+D propano (C₃H₈).
+E dióxido de carbono (CO₂).
 
 QUESTÃO 100
 No ciclo celular atuam moléculas reguladoras. Dentre
@@ -2567,8 +2560,7 @@ O gráfico da resistência elétrica (R) do resistor em função
 da corrente (i) é
 
 QUESTÃO 109 (tem imagem)
-A hidroxilamina (NH2
-OH) é extremamente reativa
+A hidroxilamina (NH₂OH) é extremamente reativa
 em reações de substituição nucleofílica, justificando
 sua utilização em diversos processos. A reação de
 substituição nucleofílica entre o anidrido acético e a
@@ -2669,14 +2661,8 @@ energia e produzem gás carbônico e água. A oxidação
 da glicose no organismo humano libera energia, conforme
 ilustra a equação química, sendo que aproximadamente
 40% dela é disponibilizada para atividade muscular.
-C6
-H12O6
- (s) + 6 O2
- (g) → 6 CO2
- (g) + 6 H2
-O (l) ∆c
-H = −2 800 kJ
-Considere as massas molares (em g mol−1): H = 1;
+C₆H₁₂O₆ (s) + 6 O₂ (g) → 6 CO₂ (g) + 6 H₂O (l)   ∆cH = −2 800 kJ
+Considere as massas molares (em g mol⁻¹): H = 1;
 C = 12; O = 16.
 LIMA, L. M.; FRAGA, C. A. M.; BARREIRO, E. J. Química na saúde.
 São Paulo: Sociedade Brasileira de Química, 2010 (adaptado).
@@ -2705,20 +2691,18 @@ D churrasqueira elétrica.
 E secadora de roupas.
 
 QUESTÃO 116 (tem imagem)
-Células solares à base de TiO2
+Células solares à base de TiO₂
  sensibilizadas por corantes (S) são promissoras e poderão vir a substituir as células de
-silício. Nessas células, o corante adsorvido sobre o TiO2
+silício. Nessas células, o corante adsorvido sobre o TiO₂
  é responsável por absorver a energia luminosa (hν), e o corante
-excitado (S*) é capaz de transferir elétrons para o TiO2
-. Um esquema dessa célula e os processos envolvidos estão
+excitado (S*) é capaz de transferir elétrons para o TiO₂. Um esquema dessa célula e os processos envolvidos estão
 ilustrados na figura. A conversão de energia solar em elétrica ocorre por meio da sequência de reações apresentadas.
 A reação 3 é fundamental para o contínuo funcionamento da célula solar, pois
-A reduz íons I− a I3
-−.
+A reduz íons I⁻ a I₃⁻.
 B regenera o corante.
 C garante que a reação 4 ocorra.
 D promove a oxidação do corante.
-E transfere elétrons para o eletrodo de TiO2.
+E transfere elétrons para o eletrodo de TiO₂.
 
 QUESTÃO 117 (tem imagem)
 O nível metabólico de uma célula pode ser determinado pela taxa de síntese de RNAs e proteínas, processos
@@ -2814,8 +2798,7 @@ danifica as membranas das células das raízes e restringe
 a expansão de suas paredes, com isso, a planta não
 cresce adequadamente. Para promover benefícios para a
 produção agrícola, é recomendada a remediação do solo
-utilizando calcário (CaCO3
-).
+utilizando calcário (CaCO₃).
 BRADY, N. C.; WEIL, R. R. Elementos da natureza e propriedades dos solos.
 Porto Alegre: Bookman, 2013 (adaptado).
 Essa remediação promove no solo o(a)
@@ -2891,7 +2874,7 @@ molares pelo uso de centrífugas.
 E Separação dos diferentes componentes do petróleo
 em função de suas temperaturas de ebulição.
 
-QUESTÃO 125
+QUESTÃO 125 (tem imagem)
 A figura representa um prisma óptico, constituído de um material transparente, cujo índice de refração é crescente com
 a frequência da luz que sobre ele incide. Um feixe luminoso, composto por luzes vermelha, azul e verde, incide na face A,
 emerge na face B e, após ser refletido por um espelho, incide num filme para fotografia colorida, revelando três pontos.
@@ -3085,8 +3068,7 @@ mesmo valor daquela que atua sobre o suco.
 QUESTÃO 135
 O alemão Fritz Haber recebeu o Prêmio Nobel de
 química de 1918 pelo desenvolvimento de um processo
-viável para a síntese da amônia (NH3
-). Em seu discurso
+viável para a síntese da amônia (NH₃). Em seu discurso
 de premiação, Haber justificou a importância do feito
 dizendo que:
 “Desde a metade do século passado, tornou-se
@@ -3163,24 +3145,21 @@ naquele momento, de uma quantia que deveria ser paga
 em uma data futura. Um valor presente P submetido a
 juros compostos com taxa i, por um período de tempo n,
 produz um valor futuro V determinado pela fórmula
-V P i n = ⋅ 1+
+V = P · (1 + i)ⁿ
 Em um contrato de empréstimo com sessenta
 parcelas fixas mensais, de R$ 820,00, a uma taxa de
 juros de 1,32% ao mês, junto com a trigésima parcela
 será paga antecipadamente uma outra parcela, desde
 que o desconto seja superior a 25% do valor da parcela.
-Utilize 0,2877 como aproximação para In 4
-3
- e
-0,0131 como aproximação para In (1,0132).
+Utilize 0,2877 como aproximação para ln (4/3) e
+0,0131 como aproximação para ln (1,0132).
 A primeira das parcelas que poderá ser antecipada junto
-com a 30a
- é a
-A 56a
-B 55a
-C 52a
-D 51a
-E 45a
+com a 30ª é a
+A 56ª
+B 55ª
+C 52ª
+D 51ª
+E 45ª
 
 QUESTÃO 138 (tem imagem)
 Um jogo pedagógico utiliza-se de uma interface
@@ -3216,8 +3195,7 @@ QUESTÃO 139 (tem imagem)
 Sobre um sistema cartesiano considera-se uma
 malha formada por circunferências de raios com medidas
 dadas por números naturais e por 12 semirretas com
-extremidades na origem, separadas por ângulos de π
-6
+extremidades na origem, separadas por ângulos de π/6
 rad,
 conforme a figura.
 Suponha que os objetos se desloquem apenas pelas
@@ -3228,25 +3206,11 @@ menos, uma casa decimal.
 Para realizar o percurso mais curto possível ao longo da
 malha, do ponto B até o ponto A, um objeto deve percorrer
 uma distância igual a
-A 2 1
-3
-8 ⋅ ⋅ +
-π
-B 2 2
-3
-6 ⋅ ⋅ +
-π
-C 2 3
-3
-4 ⋅ ⋅ +
-π
-D 2 4
-3
-2 ⋅ ⋅ +
-π
-E 2 5
-3
-2
+A (2 · 1 · π)/3 + 8
+B (2 · 2 · π)/3 + 6
+C (2 · 3 · π)/3 + 4
+D (2 · 4 · π)/3 + 2
+E (2 · 5 · π)/3 + 2
 
 QUESTÃO 140 (tem imagem)
 Um artesão possui potes cilíndricos de tinta cujas
@@ -3390,6 +3354,7 @@ de “colesterol bom”, porém, taxa do “colesterol ruim”
 (também chamado LDL) de 280 mg/dL.
 O quadro apresenta uma classificação de acordo com
 as taxas de LDL em adultos.
+(tem imagem)
 O paciente, seguindo as recomendações médicas
 sobre estilo de vida e alimentação, realizou o exame
 logo após o primeiro mês, e a taxa de LDL reduziu 25%.
@@ -3513,10 +3478,7 @@ um gasto de tinta menor na hora da impressão.
 Suponha que a palavra ECO esteja escrita nessa fonte,
 com tamanho 192, e que seja composta por letras formadas
 por quadrados de lados x com furos circulares de raio
-x
-3
-r = . Para que a área a ser pintada seja reduzida a 1
-16
+r = x/3. Para que a área a ser pintada seja reduzida a 1/16
 da área inicial, pretende-se reduzir o tamanho da fonte.
 Sabe-se que, ao alterar o tamanho da fonte, o tamanho
 da letra é alterado na mesma proporção.
@@ -3535,7 +3497,7 @@ como mostra a imagem.
 Para construir tal imagem utilizando uma ferramenta
 gráfica, será necessário escrever algebricamente o
 conjunto que representa os pontos desse gráfico.
-Esse conjunto é dado pelos pares ordenados (x ; y) ∈  × ,
+Esse conjunto é dado pelos pares ordenados (x ; y) ∈ ℤ × ℤ,
 tais que
 A 0 ≤ x ≤ y ≤ 10
 B 0 ≤ y ≤ x ≤ 10
@@ -3548,6 +3510,7 @@ A figura mostra uma praça circular que contém
 um chafariz em seu centro e, em seu entorno, um
 passeio. Os círculos que definem a praça e o chafariz
 são concêntricos.
+(tem imagem)
 O passeio terá seu piso revestido com ladrilhos. Sem
 condições de calcular os raios, pois o chafariz está cheio,
 um engenheiro fez a seguinte medição: esticou uma
@@ -3577,8 +3540,7 @@ um tabuleiro de dimensão 8 × 8.
 O tabuleiro deve ser dimensionado de forma que a
 probabilidade de se posicionar a segunda peça
 aleatoriamente, seguindo a regra do jogo, e esta ficar
-sobre a zona de combate da primeira, seja inferior a 1
-5 .
+sobre a zona de combate da primeira, seja inferior a 1/5.
 A dimensão mínima que o designer deve adotar para
 esse tabuleiro é
 A 4 × 4.
@@ -3618,16 +3580,11 @@ conjunto de dados é 6 h 22 min.
 A probabilidade de que, em algum dos dias letivos de
 fevereiro, esse rapaz tenha apanhado o ônibus antes de
 6 h 21 min da manhã é, no máximo,
-A 4
-21
-B 5
-21
-C 6
-21
-D 7
-21
-E 8
-21
+A 4/21
+B 5/21
+C 6/21
+D 7/21
+E 8/21
 
 QUESTÃO 157 (tem imagem)
 Um mapa é a representação reduzida e simplificada
@@ -3753,7 +3710,7 @@ E 4 anos e 2 meses a 12 anos e 6 meses.
 
 QUESTÃO 164
 Um edifício tem a numeração dos andares iniciando
-no térreo (T ), e continuando com primeiro, segundo,
+no térreo (T), e continuando com primeiro, segundo,
 terceiro, ..., até o último andar. Uma criança entrou no
 elevador e, tocando no painel, seguiu uma sequência
 de andares, parando, abrindo e fechando a porta em
@@ -3973,7 +3930,7 @@ Uma das grandezas determinantes para o desempenho
 de um processador é a densidade de transistores, que
 é o número de transistores por centímetro quadrado.
 Em 1986, uma empresa fabricava um processador
-contendo 100 000 transistores distribuídos em 0,25 cm2
+contendo 100 000 transistores distribuídos em 0,25 cm²
 de área. Desde então, o número de transistores por
 centímetro quadrado que se pode colocar em um
 processador dobra a cada dois anos (Lei de Moore).
@@ -4064,32 +4021,17 @@ C 47
 D 48
 E 79
 
-QUESTÃO 179 (tem imagem)
-Um quebra-cabeça consiste em recobrir um quadrado
-com triângulos retângulos isósceles, como ilustra a figura.
-Uma artesã confecciona um quebra-cabeça como
-o descrito, de tal modo que a menor das peças é um
-triângulo retângulo isósceles cujos catetos medem 2 cm.
-O quebra-cabeça, quando montado, resultará em um
-quadrado cuja medida do lado, em centímetro, é
-A 14
-B 12
-C 7 2
-D 6 4 + 2
-E 6 2 + 2
-
 QUESTÃO 180 (tem imagem)
 Para decorar um cilindro circular reto será usada uma
 faixa retangular de papel transparente, na qual está
 desenhada em negrito uma diagonal que forma 30° com a
 borda inferior. O raio da base do cilindro mede
-π
-6 cm, e ao
+6/π cm, e ao
 enrolar a faixa obtém-se uma linha em formato de hélice,
 como na figura.
 O valor da medida da altura do cilindro, em centímetro, é
-A 36 3
-B 24 3
-C 4 3
+A 36√3
+B 24√3
+C 4√3
 D 36
 E 72

@@ -296,6 +296,7 @@ async function initializeSimulator() {
 			}
 			const paragraph = document.createElement("p");
 			if (block.shared) paragraph.className = "question-shared-text";
+			if (block.type === "source") paragraph.className = "question-citation";
 			paragraph.textContent = block.text;
 			return paragraph;
 		});
