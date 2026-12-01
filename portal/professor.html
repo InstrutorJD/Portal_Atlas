@@ -4,37 +4,42 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Portal Atlas — Professor</title>
+  <script src="tema.js"></script>
   <link rel="stylesheet" href="atlas.css">
   <link rel="stylesheet" href="style.extra.css">
 </head>
-<body>
-
-  <main class="container">
-    <header class="page-header">
-      <div>
-        <h1>Painel do Professor</h1>
-        <p id="user-welcome">Carregando...</p>
-      </div>
+<body class="portal">
+  <header class="topbar">
+    <div class="topbar__inner">
+      <span class="brand"><span class="brand__mark" aria-hidden="true">◈</span>Portal Atlas</span>
       <div class="header-actions">
         <button class="btn btn-outline btn--sm" onclick="logout()">Sair</button>
       </div>
-    </header>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="page-intro">
+      <p class="kicker">Painel do professor</p>
+      <h1 id="user-welcome">Olá!</h1>
+      <p>Gerencie suas eletivas e acompanhe seus alunos.</p>
+    </section>
 
     <div class="grid-layout grid-layout--2">
       <article class="card nav-card" onclick="abrirModal('minhas-eletivas')">
-        <span class="icon">💡</span>
+        <span class="icon" aria-hidden="true">💡</span>
         <h2>Minhas Eletivas</h2>
         <p>Gerencie e acompanhe suas eletivas.</p>
       </article>
 
       <article class="card nav-card" onclick="abrirModal('nova-eletiva')">
-        <span class="icon">➕</span>
+        <span class="icon" aria-hidden="true">➕</span>
         <h2>Propor Eletiva</h2>
         <p>Envie uma nova eletiva para aprovação.</p>
       </article>
 
       <article class="card nav-card" onclick="abrirModal('relatorios')">
-        <span class="icon">📊</span>
+        <span class="icon" aria-hidden="true">📊</span>
         <h2>Relatórios</h2>
         <p>Alunos inscritos nas suas eletivas e tutorados.</p>
       </article>

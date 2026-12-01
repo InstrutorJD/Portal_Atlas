@@ -74,6 +74,8 @@ async function initializeSimulator() {
 	const configForm = document.querySelector("#exam-config");
 	const subjectField = document.querySelector("#subject-field");
 	const subjectSelect = document.querySelector("#subject-select");
+	const languageField = document.querySelector("#language-field");
+	const languageSelect = document.querySelector("#language-select");
 	const loadStatus = document.querySelector("#load-status");
 	const startButton = document.querySelector("#start-exam");
 	const answers = new Map();
@@ -123,7 +125,10 @@ async function initializeSimulator() {
 
 	function selectedPool() {
 		const scope = configForm.elements.scope.value;
-		return questionBank.filter((question) => scope === "all" || question.area === subjectSelect.value);
+		// Questões 1 a 5 existem em inglês e em espanhol: entra só a língua escolhida, como no ENEM.
+		return questionBank.filter((question) =>
+			(scope === "all" || question.area === subjectSelect.value)
+			&& (!question.language || question.language === languageSelect.value));
 	}
 
 	function selectedDurationInput() {
@@ -306,7 +311,7 @@ async function initializeSimulator() {
 		document.querySelector("#current-number").textContent = currentIndex + 1;
 		document.querySelector("#progress-label").textContent = `Questão ${currentIndex + 1} de ${examQuestions.length}`;
 		document.querySelector("#question-source").textContent =
-			`${question.area} · Prova ${question.year} · Questão ${String(question.number).padStart(2, "0")}`;
+			`${question.area} · Prova ${question.year} · Questão ${String(question.number).padStart(2, "0")}${question.language ? ` (${question.language})` : ""}`;
 		document.querySelector("#question-statement").replaceChildren(...statementNodes(question));
 		document.querySelector("#answer-options").replaceChildren(...question.choices.map((choice) => {
 			const label = document.createElement("label");
@@ -840,11 +845,13 @@ async function initializeSimulator() {
 		}, 1000);
 	}
 
-	document.querySelectorAll('input[name="scope"]').forEach((input) => {
-		input.addEventListener("change", () => {
-			subjectField.hidden = input.value !== "single";
-		});
-	});
+	// A língua estrangeira só importa quando a prova inclui Linguagens.
+	function updateSubjectFields() {
+		const single = configForm.elements.scope.value === "single";
+		subjectField.hidden = !single;
+		languageField.hidden = single && subjectSelect.value !== "Linguagens";
+	}
+	configForm.addEventListener("change", updateSubjectFields);
 	configForm.addEventListener("change", updateEstimate);
 	// Modal de confirmação antes de iniciar; ao confirmar, a prova entra em tela cheia.
 	const startDialog = document.querySelector("#start-dialog");

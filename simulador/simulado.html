@@ -6,6 +6,7 @@
 	<meta name="theme-color" content="#f6f7fb">
 	<meta name="description" content="Configure e faça seu simulado ENEM no Portal Atlas.">
 	<title>Simulado ENEM | Portal Atlas</title>
+	<script src="../portal/tema.js"></script>
 	<link rel="stylesheet" href="../portal/style.css">
 	<link rel="stylesheet" href="../portal/atlas.css">
 	<link rel="stylesheet" href="../portal/style.extra.css">
@@ -30,11 +31,7 @@
 	<main class="dashboard-shell exam-shell">
 		<a class="back-link" href="../portal/dashboard.html"><span aria-hidden="true">&#8592;</span> Voltar ao painel</a>
 		<section class="exam-setup-card" id="setup-panel" aria-labelledby="exam-heading">
-			<div class="exam-setup-intro">
-				<p class="dashboard-kicker">SIMULADO PERSONALIZADO</p>
-				<h1 id="exam-heading">Sua prova, <span>do seu jeito.</span></h1>
-				<p>Escolha as matérias e o tempo. O número de questões é calculado com uma média de quatro minutos por questão.</p>
-			</div>
+			<p class="dashboard-kicker" id="exam-heading">SIMULADO PERSONALIZADO</p>
 			<form class="exam-config" id="exam-config">
 				<fieldset class="exam-fieldset">
 					<legend>Quais matérias quer praticar?</legend>
@@ -55,6 +52,13 @@
 							<option value="Ciências humanas">Ciências humanas</option>
 							<option value="Ciências da natureza">Ciências da natureza</option>
 							<option value="Matemática">Matemática</option>
+						</select>
+					</div>
+					<div class="field-group subject-field" id="language-field">
+						<label for="language-select">Língua estrangeira</label>
+						<select id="language-select" name="language">
+							<option value="inglês">Inglês</option>
+							<option value="espanhol">Espanhol</option>
 						</select>
 					</div>
 				</fieldset>

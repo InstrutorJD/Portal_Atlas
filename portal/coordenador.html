@@ -4,50 +4,61 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Portal Atlas — Coordenação</title>
+  <script src="tema.js"></script>
   <link rel="stylesheet" href="atlas.css">
   <link rel="stylesheet" href="style.extra.css">
 </head>
-<body>
-
-  <main class="container">
-    <header class="page-header">
-      <div>
-        <h1>Coordenação</h1>
-        <p id="user-welcome">Carregando...</p>
-      </div>
+<body class="portal">
+  <header class="topbar">
+    <div class="topbar__inner">
+      <span class="brand"><span class="brand__mark" aria-hidden="true">◈</span>Portal Atlas</span>
       <div class="header-actions">
         <button class="btn btn-outline btn--sm" onclick="logout()">Sair</button>
       </div>
-    </header>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="page-intro">
+      <p class="kicker">Coordenação</p>
+      <h1 id="user-welcome">Olá!</h1>
+      <p>Aprovações, períodos e relatórios do ano letivo.</p>
+    </section>
 
     <div class="grid-layout">
 
+      <article class="card nav-card" onclick="abrirModal('alunos')">
+        <span class="icon" aria-hidden="true">🎓</span>
+        <h2>Alunos</h2>
+        <p>Cadastre as séries e importe listas de alunos.</p>
+      </article>
+
       <article class="card nav-card" onclick="abrirModal('tutores')">
-        <span class="icon">👥</span>
+        <span class="icon" aria-hidden="true">👥</span>
         <h2>Tutores</h2>
         <p>Gerencie a lista de professores tutores.</p>
       </article>
 
       <article class="card nav-card" onclick="abrirModal('eletivas')">
-        <span class="icon">💡</span>
+        <span class="icon" aria-hidden="true">💡</span>
         <h2>Eletivas</h2>
         <p>Aprove ou reprove propostas de eletivas.</p>
       </article>
 
       <article class="card nav-card" onclick="abrirModal('clubinhos')">
-        <span class="icon">🤝</span>
+        <span class="icon" aria-hidden="true">🤝</span>
         <h2>Clubinhos</h2>
         <p>Aprove ou reprove propostas de clubinhos.</p>
       </article>
 
       <article class="card nav-card" onclick="abrirModal('periodos')">
-        <span class="icon">📅</span>
+        <span class="icon" aria-hidden="true">📅</span>
         <h2>Períodos e Vagas</h2>
         <p>Configure datas e vagas do ano letivo.</p>
       </article>
 
       <article class="card nav-card" onclick="abrirModal('relatorios')">
-        <span class="icon">📊</span>
+        <span class="icon" aria-hidden="true">📊</span>
         <h2>Relatórios</h2>
         <p>Alunos inscritos em eletivas, clubinhos e tutoria.</p>
       </article>

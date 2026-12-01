@@ -49,8 +49,9 @@ const _DB = {
     { id: '2', nome: 'Coordenador Teste', email: 'coordenador@atlas.com', is_professor: false, is_tutor: false, is_coordenador: true }
   ],
   alunos: [
-    { id: '3', nome: 'Aluno Teste', email: 'aluno@atlas.com' }
+    { id: '3', nome: 'Aluno Teste', email: 'aluno@atlas.com', serie: '2ª série' }
   ],
+  series: ['2ª série'],
   configuracoes: [],
   tutoria_config: { ano_letivo: 2026, max_alunos: 10 },
   eletiva_config: { ano_letivo: 2026, max_vagas: 20 },
@@ -516,6 +517,77 @@ async function salvarConfig(tabela, dados) {
   }
 }
 
+// Cadastra vários colaboradores de uma vez (tudo ou nada).
+async function criarColaboradores(lista) {
+  if (!SUPABASE_ENABLED) {
+    lista.forEach(c => _DB.colaboradores.push({ id: String(Date.now() + Math.random()), ...c }));
+    return true;
+  }
+  const { error } = await supabaseClient.from('colaboradores').insert(lista);
+  if (error) throw error;
+  return true;
+}
+
+// =============== SÉRIES E CADASTRO DE ALUNOS (COORDENADOR) ===============
+// Tabela series e função cadastrar_alunos (criadas por dados/atualizacao_supabase.sql).
+// O nome de uma série com alunos não pode mudar: o banco recusa a troca.
+
+// Lista as séries com a quantidade de alunos de cada uma.
+async function getSeries() {
+  if (!SUPABASE_ENABLED) {
+    return _DB.series.map(nome => ({ nome, alunos: _DB.alunos.filter(a => a.serie === nome).length }));
+  }
+  const [{ data: series, error }, { data: alunos, error: erroAlunos }] = await Promise.all([
+    supabaseClient.from('series').select('nome').order('nome'),
+    supabaseClient.from('alunos').select('serie'),
+  ]);
+  if (error) throw error;
+  if (erroAlunos) throw erroAlunos;
+  const contagem = new Map();
+  (alunos || []).forEach(a => contagem.set(a.serie, (contagem.get(a.serie) || 0) + 1));
+  return (series || []).map(s => ({ nome: s.nome, alunos: contagem.get(s.nome) || 0 }));
+}
+
+async function criarSerie(nome) {
+  if (!SUPABASE_ENABLED) {
+    if (_DB.series.some(s => s.toLowerCase() === nome.toLowerCase())) throw new Error('duplicate key');
+    _DB.series.push(nome);
+    return true;
+  }
+  const { error } = await supabaseClient.from('series').insert([{ nome }]);
+  if (error) throw error;
+  return true;
+}
+
+async function renomearSerie(nomeAtual, novoNome) {
+  if (!SUPABASE_ENABLED) {
+    if (_DB.alunos.some(a => a.serie === nomeAtual)) throw new Error('foreign key');
+    _DB.series[_DB.series.indexOf(nomeAtual)] = novoNome;
+    return true;
+  }
+  const { data, error } = await supabaseClient.from('series').update({ nome: novoNome }).eq('nome', nomeAtual).select('nome');
+  if (error) throw error;
+  if (!data || data.length === 0) throw new Error('Sem permissão para alterar esta série.');
+  return true;
+}
+
+// alunos: [{ nome, email }]. Retorna uma linha por aluno com login, senha inicial e situação.
+async function cadastrarAlunos(serie, alunos) {
+  if (!SUPABASE_ENABLED) {
+    return alunos.map(a => {
+      const existe = _DB.alunos.some(x => x.email.toLowerCase() === a.email.toLowerCase());
+      if (!existe) _DB.alunos.push({ id: String(Date.now() + Math.random()), nome: a.nome, email: a.email.toLowerCase(), serie });
+      return {
+        aluno_nome: a.nome, aluno_email: a.email.toLowerCase(), login: a.email.toLowerCase().split('@')[0],
+        senha_inicial: existe ? null : '(modo teste)', situacao: existe ? 'já cadastrado' : 'cadastrado',
+      };
+    });
+  }
+  const { data, error } = await supabaseClient.rpc('cadastrar_alunos', { p_serie: serie, p_alunos: alunos });
+  if (error) throw error;
+  return data || [];
+}
+
 // =============== RESULTADOS DO SIMULADO ENEM ===============
 // Tabela simulado_resultados (criada por dados/atualizacao_supabase.sql).
 // Sem Supabase (modo mock) as funções retornam null e o simulador usa só o localStorage.
@@ -597,11 +669,16 @@ window.criarClubinho = criarClubinho;
 window.entrarClubinho = entrarClubinho;
 window.getTodosColaboradores = getTodosColaboradores;
 window.criarColaborador = criarColaborador;
+window.criarColaboradores = criarColaboradores;
 window.atualizarColaborador = atualizarColaborador;
 window.atualizarStatusEletiva = atualizarStatusEletiva;
 window.atualizarStatusClubinho = atualizarStatusClubinho;
 window.submitEletiva = submitEletiva;
 window.salvarConfig = salvarConfig;
+window.getSeries = getSeries;
+window.criarSerie = criarSerie;
+window.renomearSerie = renomearSerie;
+window.cadastrarAlunos = cadastrarAlunos;
 window.salvarResultadoSimulado = salvarResultadoSimulado;
 window.listarResultadosSimulado = listarResultadosSimulado;
 window.SUPABASE_ENABLED = SUPABASE_ENABLED;

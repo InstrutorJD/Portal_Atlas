@@ -4,40 +4,45 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Portal Atlas — Painel do Aluno</title>
+  <script src="tema.js"></script>
   <link rel="stylesheet" href="atlas.css">
   <link rel="stylesheet" href="style.extra.css">
 </head>
-<body>
-
-  <main class="container">
-    <header class="page-header">
-      <div>
-        <h1>Painel do Aluno</h1>
-        <p id="user-welcome">Carregando...</p>
-      </div>
+<body class="portal">
+  <header class="topbar">
+    <div class="topbar__inner">
+      <span class="brand"><span class="brand__mark" aria-hidden="true">◈</span>Portal Atlas</span>
       <div class="header-actions">
-        <div id="status-geral" class="user-badge">Verificando...</div>
         <button class="btn btn-outline btn--sm" onclick="logout()">Sair</button>
       </div>
-    </header>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="page-intro">
+      <p class="kicker">Painel do aluno</p>
+      <h1 id="user-welcome">Olá!</h1>
+      <p>Escolha o que quer fazer hoje.</p>
+      <div id="status-geral" class="user-badge">Verificando inscrições...</div>
+    </section>
 
     <div class="grid-layout">
       <article class="card nav-card" id="card-tutoria" onclick="abrirModal('tutoria')">
-        <span class="icon">📖</span>
+        <span class="icon" aria-hidden="true">📖</span>
         <h2>Tutoria</h2>
         <p>Escolha seu professor orientador.</p>
         <span class="card-status" id="status-tutoria"></span>
       </article>
 
       <article class="card nav-card" id="card-eletivas" onclick="abrirModal('eletivas')">
-        <span class="icon">💡</span>
+        <span class="icon" aria-hidden="true">💡</span>
         <h2>Eletivas</h2>
         <p>Selecione sua disciplina complementar.</p>
         <span class="card-status" id="status-eletiva"></span>
       </article>
 
       <article class="card nav-card" id="card-clubinhos" onclick="abrirModal('clubinhos')">
-        <span class="icon">🤝</span>
+        <span class="icon" aria-hidden="true">🤝</span>
         <h2>Clubinhos</h2>
         <p>Crie ou participe de grupos de interesse.</p>
         <span class="card-status" id="status-clubinho"></span>

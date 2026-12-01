@@ -180,8 +180,9 @@ function parseQuestionFile(text, year, answerKey, options = {}) {
 		const language = tags.language
 			|| (occurrence > 0 || (answerKey.get(number) || []).length > 1 ? ["inglês", "espanhol"][Math.min(occurrence, 1)] : null);
 		const skip = (reason) => onSkip(reason, { year, number, language });
-		// Só uma versão por número entra no banco (inglês tem prioridade sobre espanhol).
-		if (seenNumbers.has(number)) return;
+		// Questões 1 a 5 têm uma versão por língua estrangeira; o simulado usa só a língua escolhida.
+		const key = `${number}|${language || ""}`;
+		if (seenNumbers.has(key)) return;
 
 		const start = header.index + header[0].length;
 		const end = headers[index + 1]?.index ?? text.length;
@@ -245,7 +246,7 @@ function parseQuestionFile(text, year, answerKey, options = {}) {
 		if (!statement) return skip("enunciado vazio");
 
 		questions.push({
-			id: `${year}-${number}`,
+			id: language === "espanhol" ? `${year}-${number}-espanhol` : `${year}-${number}`,
 			year,
 			number,
 			language,
@@ -256,7 +257,7 @@ function parseQuestionFile(text, year, answerKey, options = {}) {
 			choices: parsedChoices.choices,
 			correctAnswer,
 		});
-		seenNumbers.add(number);
+		seenNumbers.add(key);
 	});
 
 	return questions;

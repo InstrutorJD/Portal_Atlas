@@ -56,6 +56,7 @@ Cole `dados/atualizacao_supabase.sql` inteiro no SQL Editor do Supabase e execut
 
 - cria a tabela `simulado_resultados`;
 - faz o banco recusar inscrições acima do limite de vagas (tutoria, eletiva e clubinho), entradas em clubinhos expirados e períodos com data de fim anterior à de início, e permite um tutor por aluno por ano letivo;
-- cria os perfis das contas de teste (`aluno@`, `professor@` e `coordenador@atlas.com`) e liga o `auth_id` de cada perfil ao usuário do Authentication pelo e-mail.
+- cria os perfis das contas de teste (`aluno@`, `professor@` e `coordenador@atlas.com`) e liga o `auth_id` de cada perfil ao usuário do Authentication pelo e-mail;
+- cria a tabela `series` e a função `cadastrar_alunos`, usadas no card **Alunos** da coordenação: a coordenação cadastra a série, carrega a lista (nome e e-mail) e o banco cria a conta de cada aluno. Depois que a série tem alunos, o nome dela não pode mais ser alterado. Senha inicial: último nome, minúsculo e sem acento, + ano (ex.: `silva2026`).
 
 No fim, o script mostra cada usuário do Authentication e o perfil ligado a ele.
