@@ -33,40 +33,41 @@
 		<section class="exam-setup-card" id="setup-panel" aria-labelledby="exam-heading">
 			<p class="dashboard-kicker" id="exam-heading">SIMULADO PERSONALIZADO</p>
 			<form class="exam-config" id="exam-config">
-				<fieldset class="exam-fieldset">
-					<legend>Quais matérias quer praticar?</legend>
-					<label class="choice-card">
-						<input type="radio" name="scope" value="all" checked>
-						<span class="choice-card-content"><strong>Todas as matérias</strong><small>Questões variadas das quatro áreas do ENEM.</small></span>
-						<span class="choice-radio" aria-hidden="true"></span>
-					</label>
-					<label class="choice-card">
-						<input type="radio" name="scope" value="single">
-						<span class="choice-card-content"><strong>Apenas uma matéria</strong><small>Concentre o treino em uma área específica.</small></span>
-						<span class="choice-radio" aria-hidden="true"></span>
-					</label>
-					<div class="field-group subject-field" id="subject-field" hidden>
-						<label for="subject-select">Matéria</label>
-						<select id="subject-select" name="subject">
-							<option value="Linguagens">Linguagens</option>
-							<option value="Ciências humanas">Ciências humanas</option>
-							<option value="Ciências da natureza">Ciências da natureza</option>
-							<option value="Matemática">Matemática</option>
-						</select>
-					</div>
-					<div class="field-group subject-field" id="language-field">
-						<label for="language-select">Língua estrangeira</label>
-						<select id="language-select" name="language">
-							<option value="inglês">Inglês</option>
-							<option value="espanhol">Espanhol</option>
-						</select>
-					</div>
-				</fieldset>
-
 				<div class="duration-panel">
 					<div>
-						<p class="dashboard-kicker">TEMPO E DISTRIBUIÇÃO</p>
+						<p class="dashboard-kicker">MATÉRIAS E TEMPO</p>
 						<h2>Como quer praticar?</h2>
+					</div>
+					<fieldset class="exam-fieldset scope-options">
+						<legend>Matérias</legend>
+						<label class="choice-card">
+							<input type="radio" name="scope" value="all" checked>
+							<span class="choice-card-content"><strong>Todas as matérias</strong><small>Questões variadas das quatro áreas do ENEM.</small></span>
+							<span class="choice-radio" aria-hidden="true"></span>
+						</label>
+						<label class="choice-card">
+							<input type="radio" name="scope" value="single">
+							<span class="choice-card-content"><strong>Apenas uma matéria</strong><small>Concentre o treino em uma área específica.</small></span>
+							<span class="choice-radio" aria-hidden="true"></span>
+						</label>
+					</fieldset>
+					<div class="subject-row">
+						<div class="field-group subject-field" id="subject-field" hidden>
+							<label for="subject-select">Matéria</label>
+							<select id="subject-select" name="subject">
+								<option value="Linguagens">Linguagens</option>
+								<option value="Ciências humanas">Ciências humanas</option>
+								<option value="Ciências da natureza">Ciências da natureza</option>
+								<option value="Matemática">Matemática</option>
+							</select>
+						</div>
+						<div class="field-group subject-field" id="language-field">
+							<label for="language-select">Língua estrangeira</label>
+							<select id="language-select" name="language">
+								<option value="inglês">Inglês</option>
+								<option value="espanhol">Espanhol</option>
+							</select>
+						</div>
 					</div>
 					<fieldset class="exam-fieldset duration-options">
 						<legend>Duração da prova</legend>
@@ -88,13 +89,18 @@
 					</fieldset>
 					<p class="question-estimate" id="question-estimate" aria-live="polite">90 questões <span>·</span> Prática Real 6h</p>
 					<p class="question-distribution" id="question-distribution" aria-live="polite">Linguagens: 23 · Ciências humanas: 23 · Ciências da natureza: 22 · Matemática: 22</p>
+					<p class="form-status exam-status" id="load-status" role="status" aria-live="polite" hidden></p>
+					<button class="submit-button start-exam-button" id="start-exam" type="submit" disabled>Carregando questões <span aria-hidden="true">&#8594;</span></button>
 				</div>
-				<p class="form-status exam-status" id="load-status" role="status" aria-live="polite" hidden></p>
-				<button class="submit-button start-exam-button" id="start-exam" type="submit" disabled>Carregando questões <span aria-hidden="true">&#8594;</span></button>
 			</form>
 			<section class="exam-history" id="exam-history" aria-labelledby="exam-history-heading" hidden>
-				<h2 id="exam-history-heading">Simulados anteriores</h2>
-				<ol class="exam-history-list" id="exam-history-list"></ol>
+				<details class="exam-history-details">
+					<summary>
+						<h2 id="exam-history-heading">Simulados anteriores</h2>
+						<span class="exam-history-count" id="exam-history-count"></span>
+					</summary>
+					<ol class="exam-history-list" id="exam-history-list"></ol>
+				</details>
 			</section>
 		</section>
 

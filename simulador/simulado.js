@@ -793,6 +793,8 @@ async function initializeSimulator() {
 		const section = document.querySelector("#exam-history");
 		section.hidden = !history.length;
 		if (!history.length) return;
+		const shown = Math.min(history.length, 5);
+		document.querySelector("#exam-history-count").textContent = `${shown} ${shown === 1 ? "resultado" : "resultados"}`;
 		document.querySelector("#exam-history-list").replaceChildren(...history.slice(0, 5).map((result) => {
 			const item = document.createElement("li");
 			item.className = "exam-history-item";

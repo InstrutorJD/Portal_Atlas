@@ -196,8 +196,35 @@
 	border: 6px solid var(--exam-primary);
 }
 
+/* Matérias e língua estrangeira dentro do painel "Como quer praticar?" */
+.enem-simulator .scope-options {
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.enem-simulator .scope-options legend,
+.enem-simulator .duration-options legend {
+	grid-column: 1 / -1;
+}
+
+.enem-simulator .subject-row {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 12px;
+	margin-top: -6px;
+}
+
+.enem-simulator .subject-row:not(:has(.subject-field:not([hidden]))) {
+	display: none;
+}
+
 .enem-simulator .subject-field {
-	margin-top: 8px;
+	flex: 1 1 220px;
+	max-width: none;
+	margin: 0;
+}
+
+.enem-simulator .subject-field select {
+	width: 100%;
 }
 
 /* Duração como cartões de opção única, no mesmo visual das matérias */
@@ -206,6 +233,7 @@
 	grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
+.enem-simulator .scope-options legend,
 .enem-simulator .duration-options legend {
 	margin-bottom: 10px;
 	font-size: 13px;
@@ -242,7 +270,8 @@
 }
 
 .enem-simulator .duration-panel {
-	gap: 20px;
+	grid-template-columns: minmax(0, 1fr);
+	gap: 18px;
 	padding: 21px;
 	border: 1px solid var(--sim-blue-border);
 	border-radius: 10px;
@@ -401,32 +430,88 @@
 	content: "! ";
 }
 
-/* Histórico de simulados (tela de configuração) */
+/* Histórico de simulados (tela de configuração): lista recolhível, fechada por padrão */
 .enem-simulator .exam-history {
-	margin-top: 24px;
-	padding-top: 18px;
-	border-top: 1px solid var(--exam-border);
+	margin-top: 20px;
+}
+
+.enem-simulator .exam-history-details {
+	border: 1px solid var(--exam-border);
+	border-radius: 10px;
+	background: var(--surface);
+	overflow: hidden;
+}
+
+.enem-simulator .exam-history-details > summary {
+	display: flex;
+	min-height: 52px;
+	align-items: center;
+	gap: 10px;
+	padding: 12px 16px;
+	list-style: none;
+	cursor: pointer;
+}
+
+.enem-simulator .exam-history-details > summary::-webkit-details-marker {
+	display: none;
+}
+
+.enem-simulator .exam-history-details > summary::after {
+	flex: none;
+	width: 8px;
+	height: 8px;
+	margin: -4px 4px 0 auto;
+	border-right: 2px solid var(--muted);
+	border-bottom: 2px solid var(--muted);
+	content: "";
+	transform: rotate(45deg);
+	transition: transform 160ms ease;
+}
+
+.enem-simulator .exam-history-details[open] > summary {
+	border-bottom: 1px solid var(--exam-border);
+	background: var(--surface-2);
+}
+
+.enem-simulator .exam-history-details[open] > summary::after {
+	margin-top: 4px;
+	transform: rotate(-135deg);
+}
+
+.enem-simulator .exam-history-details > summary:focus-visible {
+	outline: 3px solid rgb(23 102 255 / 28%);
+	outline-offset: -3px;
 }
 
 .enem-simulator .exam-history h2 {
-	margin: 0 0 8px;
+	margin: 0;
 	color: var(--text);
 	font-size: 16px;
 }
 
+.enem-simulator .exam-history-count {
+	padding: 2px 9px;
+	border-radius: 999px;
+	background: var(--primary-50);
+	color: var(--exam-primary-dark);
+	font-size: 12px;
+	font-weight: 600;
+}
+
 .enem-simulator .exam-history-list {
 	margin: 0;
-	padding: 0;
+	padding: 4px 16px;
 	list-style: none;
 }
 
 .enem-simulator .exam-history-item {
 	display: flex;
+	flex-wrap: wrap;
 	justify-content: space-between;
-	gap: 12px;
-	padding: 9px 0;
+	gap: 2px 12px;
+	padding: 11px 0;
 	border-bottom: 1px solid var(--exam-border);
-	color: var(--exam-muted);
+	color: var(--muted);
 	font-size: 14px;
 }
 
@@ -434,9 +519,19 @@
 	border-bottom: 0;
 }
 
+.enem-simulator .exam-history-item span {
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
+
 .enem-simulator .exam-history-item strong {
 	color: var(--text);
 	white-space: nowrap;
+}
+
+/* Botão de começar dentro do painel "Como quer praticar?" */
+.enem-simulator .duration-panel .start-exam-button {
+	width: 100%;
 }
 
 /* Modal de início: card vermelho, chamativo */
@@ -1157,7 +1252,8 @@ html:fullscreen {
 		grid-template-columns: minmax(0, 1fr);
 	}
 
-	.enem-simulator .duration-options {
+	.enem-simulator .duration-options,
+	.enem-simulator .scope-options {
 		grid-template-columns: minmax(0, 1fr);
 	}
 
