@@ -52,6 +52,8 @@ const _DB = {
     { id: '3', nome: 'Aluno Teste', email: 'aluno@atlas.com', serie: '2ª série' }
   ],
   series: ['2ª série'],
+  provas: [],
+  prova_respostas: [],
   configuracoes: [],
   tutoria_config: { ano_letivo: 2026, max_alunos: 10 },
   eletiva_config: { ano_letivo: 2026, max_vagas: 20 },
@@ -529,7 +531,7 @@ async function criarColaboradores(lista) {
 }
 
 // =============== SÉRIES E CADASTRO DE ALUNOS (COORDENADOR) ===============
-// Tabela series e função cadastrar_alunos (criadas por dados/atualizacao_supabase.sql).
+// Tabela series e função cadastrar_alunos_auto (criadas por dados/atualizacao_supabase.sql).
 // O nome de uma série com alunos não pode mudar: o banco recusa a troca.
 
 // Lista as séries com a quantidade de alunos de cada uma.
@@ -571,21 +573,221 @@ async function renomearSerie(nomeAtual, novoNome) {
   return true;
 }
 
-// alunos: [{ nome, email }]. Retorna uma linha por aluno com login, senha inicial e situação.
-async function cadastrarAlunos(serie, alunos) {
+// E-mail padrão dos alunos: aluno.<primeiro nome>@<domínio> (domínio em config.js).
+// O banco (função cadastrar_alunos_auto) aplica as mesmas regras e tem a palavra final:
+// a tela usa estas funções só para mostrar a prévia.
+const DOMINIO_EMAIL_ALUNOS = String(window.ATLAS_DOMINIO_EMAIL_ALUNOS || 'example.com').trim().toLowerCase();
+
+// "Laís  Souza" -> "lais souza"
+function normalizarNome(texto) {
+  return String(texto ?? '').trim().replace(/\s+/g, ' ')
+    .normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+}
+
+// Uma palavra do nome em formato de e-mail: "D'Ávila" -> "davila"
+function slugNome(texto) {
+  return normalizarNome(texto).replace(/[^a-z0-9]/g, '');
+}
+
+// Primeiro login livre: aluno.lais -> aluno.lais.souza -> aluno.lais.souza2 -> ...
+function gerarLoginAluno(nome, emUso) {
+  const partes = String(nome ?? '').trim().split(/\s+/);
+  const primeiro = slugNome(partes[0]);
+  const ultimo = slugNome(partes[partes.length - 1]);
+  if (!primeiro || !ultimo) return null;
+  for (let n = 1; ; n++) {
+    const login = n === 1 ? `aluno.${primeiro}`
+      : ultimo === primeiro ? `aluno.${primeiro}${n}`
+      : n === 2 ? `aluno.${primeiro}.${ultimo}`
+      : `aluno.${primeiro}.${ultimo}${n - 1}`;
+    if (!emUso.has(login)) return login;
+  }
+}
+
+// alunos: [{ nome, serie }]. O banco gera o e-mail, cria a série se faltar, a conta de acesso
+// e o perfil. Retorna uma linha por aluno com série, e-mail, login, senha inicial e situação.
+async function cadastrarAlunosAuto(alunos) {
   if (!SUPABASE_ENABLED) {
+    const emUso = new Set([..._DB.alunos, ..._DB.colaboradores]
+      .map(p => String(p.email || '').toLowerCase().split('@')[0]).filter(Boolean));
     return alunos.map(a => {
-      const existe = _DB.alunos.some(x => x.email.toLowerCase() === a.email.toLowerCase());
-      if (!existe) _DB.alunos.push({ id: String(Date.now() + Math.random()), nome: a.nome, email: a.email.toLowerCase(), serie });
-      return {
-        aluno_nome: a.nome, aluno_email: a.email.toLowerCase(), login: a.email.toLowerCase().split('@')[0],
-        senha_inicial: existe ? null : '(modo teste)', situacao: existe ? 'já cadastrado' : 'cadastrado',
-      };
+      const nome = String(a.nome).trim().replace(/\s+/g, ' ');
+      let serie = _DB.series.find(s => s.toLowerCase() === String(a.serie).toLowerCase());
+      if (!serie) { serie = a.serie; _DB.series.push(serie); }
+      const linha = { aluno_nome: nome, aluno_serie: serie, aluno_email: null, login: null, senha_inicial: null };
+      if (_DB.alunos.some(x => x.serie === serie && normalizarNome(x.nome) === normalizarNome(nome))) {
+        return { ...linha, situacao: 'já cadastrado nesta série' };
+      }
+      const login = gerarLoginAluno(nome, emUso);
+      if (!login) return { ...linha, situacao: 'nome inválido' };
+      emUso.add(login);
+      const email = `${login}@${DOMINIO_EMAIL_ALUNOS}`;
+      _DB.alunos.push({ id: String(Date.now() + Math.random()), nome, email, serie });
+      return { ...linha, aluno_email: email, login, senha_inicial: '(modo teste)', situacao: 'cadastrado' };
     });
   }
-  const { data, error } = await supabaseClient.rpc('cadastrar_alunos', { p_serie: serie, p_alunos: alunos });
+  const { data, error } = await supabaseClient.rpc('cadastrar_alunos_auto', { p_alunos: alunos, p_dominio: DOMINIO_EMAIL_ALUNOS });
   if (error) throw error;
   return data || [];
+}
+
+// =============== PROVAS (COORDENAÇÃO CRIA, ALUNO RESPONDE) ===============
+// Tabelas provas, prova_questoes, prova_gabarito e prova_respostas e funções
+// salvar_prova e responder_prova (criadas por dados/atualizacao_supabase.sql).
+// O aluno nunca recebe o gabarito: a correção é feita no banco.
+
+const primeiroOuObjeto = v => (Array.isArray(v) ? v[0] : v);
+const contagem = v => primeiroOuObjeto(v)?.count ?? 0;
+
+// Coordenação: todas as provas, com o número de questões e de respostas.
+async function getProvas() {
+  if (!SUPABASE_ENABLED) {
+    return _DB.provas.map(p => ({
+      id: p.id, titulo: p.titulo, instrucoes: p.instrucoes, series: [...p.series], publicada: p.publicada,
+      criado_em: p.criado_em, questoes: p.questoes.length,
+      respostas: _DB.prova_respostas.filter(r => r.prova_id === p.id).length,
+    }));
+  }
+  const { data, error } = await supabaseClient.from('provas')
+    .select('id, titulo, instrucoes, series, publicada, criado_em, prova_questoes(count), prova_respostas(count)')
+    .order('criado_em', { ascending: false });
+  if (error) throw error;
+  return (data || []).map(p => ({
+    id: p.id, titulo: p.titulo, instrucoes: p.instrucoes, series: p.series || [], publicada: p.publicada,
+    criado_em: p.criado_em, questoes: contagem(p.prova_questoes), respostas: contagem(p.prova_respostas),
+  }));
+}
+
+// Coordenação: uma prova com as questões e a alternativa correta de cada uma.
+async function getProvaCompleta(id) {
+  if (!SUPABASE_ENABLED) {
+    const p = _DB.provas.find(x => x.id === id);
+    if (!p) throw new Error('Prova não encontrada.');
+    return { ...p, series: [...p.series], questoes: p.questoes.map(q => ({ ...q, alternativas: [...q.alternativas] })),
+      respostas: _DB.prova_respostas.filter(r => r.prova_id === id).length };
+  }
+  const [{ data: p, error }, { count, error: erroContagem }] = await Promise.all([
+    supabaseClient.from('provas')
+      .select('id, titulo, instrucoes, series, publicada, prova_questoes(id, ordem, enunciado, alternativas, prova_gabarito(correta))')
+      .eq('id', id).single(),
+    supabaseClient.from('prova_respostas').select('id', { count: 'exact', head: true }).eq('prova_id', id),
+  ]);
+  if (error) throw error;
+  if (erroContagem) throw erroContagem;
+  return {
+    id: p.id, titulo: p.titulo, instrucoes: p.instrucoes || '', series: p.series || [], publicada: p.publicada,
+    questoes: (p.prova_questoes || []).sort((a, b) => a.ordem - b.ordem).map(q => ({
+      id: q.id, enunciado: q.enunciado, alternativas: q.alternativas,
+      correta: primeiroOuObjeto(q.prova_gabarito)?.correta ?? null,
+    })),
+    respostas: count || 0,
+  };
+}
+
+// prova: { id (nulo para nova), titulo, instrucoes, series: [], publicada,
+//          questoes: [{ enunciado, alternativas: [], correta }] ou null (não mexe nas questões) }
+async function salvarProva(prova) {
+  if (!SUPABASE_ENABLED) {
+    let p = prova.id ? _DB.provas.find(x => x.id === prova.id) : null;
+    if (prova.questoes && p && _DB.prova_respostas.some(r => r.prova_id === p.id)) {
+      throw new Error('Esta prova já tem respostas de alunos: as questões não podem mais ser alteradas.');
+    }
+    if (!p) {
+      p = { id: String(Date.now() + Math.random()), criado_em: new Date().toISOString(), questoes: [] };
+      _DB.provas.unshift(p);
+    }
+    Object.assign(p, { titulo: prova.titulo, instrucoes: prova.instrucoes, series: [...prova.series], publicada: prova.publicada });
+    if (prova.questoes) {
+      p.questoes = prova.questoes.map((q, i) => ({ id: `${p.id}-${i + 1}`, enunciado: q.enunciado, alternativas: [...q.alternativas], correta: q.correta }));
+    }
+    return p.id;
+  }
+  const { data, error } = await supabaseClient.rpc('salvar_prova', {
+    p_id: prova.id || null, p_titulo: prova.titulo, p_instrucoes: prova.instrucoes || null,
+    p_series: prova.series, p_publicada: prova.publicada, p_questoes: prova.questoes,
+  });
+  if (error) throw error;
+  return data;
+}
+
+async function excluirProva(id) {
+  if (!SUPABASE_ENABLED) {
+    _DB.provas = _DB.provas.filter(p => p.id !== id);
+    _DB.prova_respostas = _DB.prova_respostas.filter(r => r.prova_id !== id);
+    return true;
+  }
+  const { data, error } = await supabaseClient.from('provas').delete().eq('id', id).select('id');
+  if (error) throw error;
+  if (!data || data.length === 0) throw new Error('Sem permissão para excluir esta prova.');
+  return true;
+}
+
+// Coordenação: nota de cada aluno que respondeu.
+async function getResultadosProva(id) {
+  if (!SUPABASE_ENABLED) {
+    return _DB.prova_respostas.filter(r => r.prova_id === id).map(r => {
+      const a = _DB.alunos.find(x => x.id === r.aluno_id) || {};
+      return { nome: a.nome || '—', serie: a.serie || '—', acertos: r.acertos, total: r.total, enviado_em: r.enviado_em };
+    });
+  }
+  const { data, error } = await supabaseClient.from('prova_respostas')
+    .select('acertos, total, enviado_em, alunos(nome, serie)').eq('prova_id', id);
+  if (error) throw error;
+  return (data || []).map(r => ({
+    nome: primeiroOuObjeto(r.alunos)?.nome || '—', serie: primeiroOuObjeto(r.alunos)?.serie || '—',
+    acertos: r.acertos, total: r.total, enviado_em: r.enviado_em,
+  }));
+}
+
+// Aluno: provas publicadas para a série dele (o banco filtra) e a nota das que já respondeu.
+async function getProvasAluno(alunoId) {
+  if (!SUPABASE_ENABLED) {
+    const serie = _DB.alunos.find(a => a.id === alunoId)?.serie;
+    return _DB.provas.filter(p => p.publicada && p.series.includes(serie)).map(p => {
+      const r = _DB.prova_respostas.find(x => x.prova_id === p.id && x.aluno_id === alunoId);
+      return { id: p.id, titulo: p.titulo, instrucoes: p.instrucoes, questoes: p.questoes.length,
+        resultado: r ? { acertos: r.acertos, total: r.total, enviado_em: r.enviado_em } : null };
+    });
+  }
+  const [{ data: provas, error }, { data: respostas, error: erroRespostas }] = await Promise.all([
+    supabaseClient.from('provas').select('id, titulo, instrucoes, criado_em, prova_questoes(count)')
+      .eq('publicada', true).order('criado_em', { ascending: false }),
+    supabaseClient.from('prova_respostas').select('prova_id, acertos, total, enviado_em').eq('aluno_id', alunoId),
+  ]);
+  if (error) throw error;
+  if (erroRespostas) throw erroRespostas;
+  return (provas || []).map(p => {
+    const r = (respostas || []).find(x => x.prova_id === p.id);
+    return { id: p.id, titulo: p.titulo, instrucoes: p.instrucoes, questoes: contagem(p.prova_questoes),
+      resultado: r ? { acertos: r.acertos, total: r.total, enviado_em: r.enviado_em } : null };
+  });
+}
+
+// Aluno: questões de uma prova, sem o gabarito.
+async function getQuestoesProva(provaId) {
+  if (!SUPABASE_ENABLED) {
+    const p = _DB.provas.find(x => x.id === provaId);
+    return (p?.questoes || []).map(({ id, enunciado, alternativas }) => ({ id, enunciado, alternativas: [...alternativas] }));
+  }
+  const { data, error } = await supabaseClient.from('prova_questoes')
+    .select('id, ordem, enunciado, alternativas').eq('prova_id', provaId).order('ordem');
+  if (error) throw error;
+  return data || [];
+}
+
+// respostas: { [questao_id]: índice da alternativa }. Retorna { acertos, total }.
+async function responderProva(provaId, alunoId, respostas) {
+  if (!SUPABASE_ENABLED) {
+    const p = _DB.provas.find(x => x.id === provaId);
+    if (!p) throw new Error('Prova não encontrada.');
+    if (_DB.prova_respostas.some(r => r.prova_id === provaId && r.aluno_id === alunoId)) throw new Error('Você já respondeu esta prova.');
+    const acertos = p.questoes.filter(q => respostas[q.id] === q.correta).length;
+    _DB.prova_respostas.push({ prova_id: provaId, aluno_id: alunoId, acertos, total: p.questoes.length, enviado_em: new Date().toISOString() });
+    return { acertos, total: p.questoes.length };
+  }
+  const { data, error } = await supabaseClient.rpc('responder_prova', { p_prova_id: provaId, p_respostas: respostas });
+  if (error) throw error;
+  return primeiroOuObjeto(data);
 }
 
 // =============== RESULTADOS DO SIMULADO ENEM ===============
@@ -678,7 +880,18 @@ window.salvarConfig = salvarConfig;
 window.getSeries = getSeries;
 window.criarSerie = criarSerie;
 window.renomearSerie = renomearSerie;
-window.cadastrarAlunos = cadastrarAlunos;
+window.cadastrarAlunosAuto = cadastrarAlunosAuto;
+window.gerarLoginAluno = gerarLoginAluno;
+window.normalizarNome = normalizarNome;
+window.DOMINIO_EMAIL_ALUNOS = DOMINIO_EMAIL_ALUNOS;
+window.getProvas = getProvas;
+window.getProvaCompleta = getProvaCompleta;
+window.salvarProva = salvarProva;
+window.excluirProva = excluirProva;
+window.getResultadosProva = getResultadosProva;
+window.getProvasAluno = getProvasAluno;
+window.getQuestoesProva = getQuestoesProva;
+window.responderProva = responderProva;
 window.salvarResultadoSimulado = salvarResultadoSimulado;
 window.listarResultadosSimulado = listarResultadosSimulado;
 window.SUPABASE_ENABLED = SUPABASE_ENABLED;

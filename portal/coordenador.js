@@ -31,6 +31,7 @@ function abrirModal(tipo) {
 
   const titulos = {
     alunos: 'Cadastrar alunos',
+    provas: 'Provas',
     tutores: 'Gerenciar Tutores',
     eletivas: 'Aprovar Eletivas',
     clubinhos: 'Aprovar Clubinhos',
@@ -40,6 +41,7 @@ function abrirModal(tipo) {
   document.getElementById('modal-title').textContent = titulos[tipo];
 
   if (tipo === 'alunos') renderAlunos();
+  else if (tipo === 'provas') renderProvas();
   else if (tipo === 'tutores') renderTutores();
   else if (tipo === 'eletivas') renderEletivas();
   else if (tipo === 'clubinhos') renderClubbinhos();
@@ -48,6 +50,10 @@ function abrirModal(tipo) {
 }
 
 function fecharModal() {
+  // Prova em edição com alterações não salvas (provas-coordenacao.js)
+  if (typeof provaTemAlteracoes === 'function' && provaTemAlteracoes()
+      && !confirm('Fechar sem salvar? As alterações nesta prova serão perdidas.')) return;
+  if (typeof PROVA !== 'undefined') PROVA = null;
   document.getElementById('modal-container').style.display = 'none';
 }
 
@@ -432,8 +438,10 @@ async function salvarPeriodos() {
 // =============================================
 // ALUNOS — SÉRIES E IMPORTAÇÃO DE LISTAS
 // =============================================
-// A coordenação escolhe (ou cadastra) a série, carrega a lista e salva.
-// O banco cria a conta de cada aluno; depois disso o nome da série fica travado.
+// A coordenação carrega uma lista com nome e série de cada aluno e salva.
+// Um e-mail que venha na lista (o institucional, por exemplo) é ignorado: o banco
+// gera o e-mail padrão aluno.<primeiro nome>@<domínio>, cria a série se faltar
+// e a conta de cada aluno. Depois disso o nome da série fica travado.
 
 const IMPORTACAO = { series: [], linhas: [], resultado: null };
 const EXEMPLO_SERIE = 'Ex.: 2°Série JD, 2ºAno JD ou 2°B';
@@ -460,37 +468,43 @@ async function renderAlunos() {
   body.innerHTML = `
     <div class="importacao">
       <section>
-        <h3 class="secao-titulo">1. Série</h3>
+        <h3 class="secao-titulo">1. Relatório de alunos</h3>
+        <p class="vagas-info">Envie a listagem de alunos em PDF (a do Portal do Docente, por exemplo): o sistema lê o nome de cada aluno e a série.
+          Também funciona um .csv do Excel com nome e série. Depois você confere e corrige a lista antes de salvar.</p>
         <div class="field">
-          <label for="imp-serie">Série da lista</label>
-          <select id="imp-serie" onchange="mostrarInfoSerie()"></select>
+          <label for="imp-arquivo">Arquivo (.pdf, .csv ou .txt)</label>
+          <input type="file" id="imp-arquivo" accept=".pdf,.csv,.txt,application/pdf,text/csv,text/plain" onchange="lerArquivoAlunos(this)">
         </div>
-        <div id="imp-serie-info"></div>
-        <details class="importacao__nova" id="imp-nova">
-          <summary>Cadastrar nova série</summary>
-          <div class="importacao__linha">
-            <div class="field">
-              <label for="imp-serie-nova">Nome da série</label>
-              <input type="text" id="imp-serie-nova" maxlength="30" placeholder="${EXEMPLO_SERIE}">
-            </div>
-            <button class="btn btn-outline btn--sm" type="button" onclick="salvarNovaSerie()">Cadastrar série</button>
+        <div id="imp-leitura"></div>
+        <details class="importacao__nova">
+          <summary>Ou cole a lista</summary>
+          <div class="field">
+            <label for="imp-texto">Uma linha por aluno: nome e série, separados por ponto e vírgula, vírgula ou tabulação</label>
+            <textarea id="imp-texto" rows="6" placeholder="Laís Souza; 2°B&#10;Bruno Lima; 2°B; bruno.lima@escola.com"></textarea>
           </div>
+          <button class="btn btn-outline btn--sm" type="button" onclick="carregarTextoColado()">Carregar lista colada</button>
+        </details>
+        <details class="importacao__nova">
+          <summary>Série padrão e cadastro de séries</summary>
+          <p class="vagas-info">A série padrão vale para os alunos que ficarem sem série na lista. Séries que ainda não existem são criadas ao salvar.</p>
+          <div class="field">
+            <label for="imp-serie">Série padrão</label>
+            <select id="imp-serie" onchange="mostrarInfoSerie()"></select>
+          </div>
+          <div id="imp-serie-info"></div>
+          <details class="importacao__nova" id="imp-nova">
+            <summary>Cadastrar nova série</summary>
+            <div class="importacao__linha">
+              <div class="field">
+                <label for="imp-serie-nova">Nome da série</label>
+                <input type="text" id="imp-serie-nova" maxlength="30" placeholder="${EXEMPLO_SERIE}">
+              </div>
+              <button class="btn btn-outline btn--sm" type="button" onclick="salvarNovaSerie()">Cadastrar série</button>
+            </div>
+          </details>
         </details>
       </section>
-      <hr class="divider">
-      <section>
-        <h3 class="secao-titulo">2. Lista de alunos</h3>
-        <p class="vagas-info">Uma linha por aluno, com o nome completo e o e-mail separados por ponto e vírgula, vírgula ou tabulação. Um arquivo .csv salvo no Excel funciona.</p>
-        <div class="field">
-          <label for="imp-arquivo">Arquivo (.csv ou .txt)</label>
-          <input type="file" id="imp-arquivo" accept=".csv,.txt,text/csv,text/plain" onchange="lerArquivoAlunos(this)">
-        </div>
-        <div class="field">
-          <label for="imp-texto">Ou cole a lista aqui</label>
-          <textarea id="imp-texto" rows="6" placeholder="Ana Souza; ana.souza@escola.com&#10;Bruno Lima; bruno.lima@escola.com" oninput="analisarListaAlunos()"></textarea>
-        </div>
-        <div id="imp-previa"></div>
-      </section>
+      <section id="imp-previa"></section>
       <div id="imp-acao"></div>
       <div id="imp-resultado"></div>
     </div>`;
@@ -510,10 +524,9 @@ async function carregarSeries(selecionar) {
     atualizarBotaoImportar();
     return;
   }
-  select.innerHTML = `<option value="">${IMPORTACAO.series.length ? 'Selecione a série' : 'Nenhuma série cadastrada'}</option>` +
+  select.innerHTML = '<option value="">Nenhuma: cada linha traz a série</option>' +
     IMPORTACAO.series.map(s => `<option value="${esc(s.nome)}">${esc(s.nome)} — ${s.alunos} ${plural(s.alunos, 'aluno', 'alunos')}</option>`).join('');
   if (IMPORTACAO.series.some(s => s.nome === atual)) select.value = atual;
-  if (!IMPORTACAO.series.length) document.getElementById('imp-nova').open = true;
   mostrarInfoSerie();
 }
 
@@ -526,7 +539,7 @@ function mostrarInfoSerie() {
   const info = document.getElementById('imp-serie-info');
   const serie = serieSelecionada();
   if (!serie) {
-    info.innerHTML = IMPORTACAO.series.length ? '' : '<p class="vagas-info">Cadastre a série antes de carregar a lista.</p>';
+    info.innerHTML = '';
   } else if (serie.alunos > 0) {
     info.innerHTML = `<p class="importacao__aviso">🔒 Esta série já tem ${serie.alunos} ${plural(serie.alunos, 'aluno', 'alunos')}. O nome não pode mais ser alterado.</p>`;
   } else {
@@ -540,7 +553,7 @@ function mostrarInfoSerie() {
         <button class="btn btn-outline btn--sm" type="button" onclick="salvarNomeSerie()">Salvar nome</button>
       </div>`;
   }
-  atualizarBotaoImportar();
+  renderListaEditavel(); // a série padrão muda a lista (campos de série vazios)
 }
 
 async function salvarNovaSerie() {
@@ -580,92 +593,343 @@ async function salvarNomeSerie() {
   }
 }
 
-// Lê o arquivo como UTF-8; se vier com caracteres quebrados (CSV do Excel), relê como Windows-1252.
+// ---------- Leitura da lista (PDF, CSV/TXT ou texto colado) ----------
+
 async function lerArquivoAlunos(input) {
   const arquivo = input.files[0];
   if (!arquivo) return;
-  if (arquivo.size > 1024 * 1024) { mostrarToast('Arquivo grande demais (máximo 1 MB).', 'erro'); input.value = ''; return; }
-  const bytes = await arquivo.arrayBuffer();
-  let texto = new TextDecoder('utf-8').decode(bytes);
-  if (texto.includes('�')) texto = new TextDecoder('windows-1252').decode(bytes);
-  document.getElementById('imp-texto').value = texto.replace(/^﻿/, '');
-  analisarListaAlunos();
+  const leitura = document.getElementById('imp-leitura');
+  const ehPdf = /\.pdf$/i.test(arquivo.name) || arquivo.type === 'application/pdf';
+  if (arquivo.size > (ehPdf ? 10 : 1) * 1024 * 1024) {
+    mostrarToast(`Arquivo grande demais (máximo ${ehPdf ? 10 : 1} MB).`, 'erro');
+    input.value = '';
+    return;
+  }
+  try {
+    if (ehPdf) {
+      leitura.innerHTML = '<p class="vagas-info">Lendo o PDF...</p>';
+      const { alunos, serie } = await lerAlunosDoPdf(arquivo);
+      if (!alunos.length) {
+        leitura.innerHTML = '<div class="alert alert--erro">Nenhum aluno encontrado neste PDF. Ele precisa ter texto (não pode ser uma foto ou digitalização) e uma linha por aluno começando pelo número de matrícula.</div>';
+        return;
+      }
+      leitura.innerHTML = `<p class="importacao__aviso">${alunos.length} ${plural(alunos.length, 'aluno encontrado', 'alunos encontrados')} em <strong>${esc(arquivo.name)}</strong>${serie
+        ? `. Série lida no relatório: <strong>${esc(serie)}</strong>. Para usar outro nome de série, use "Mudar a série de todos" abaixo.`
+        : '. A série não foi encontrada no relatório: preencha abaixo.'}</p>`;
+      definirLista(alunos.map(nome => ({ nome, serie })));
+    } else {
+      const bytes = await arquivo.arrayBuffer();
+      let texto = new TextDecoder('utf-8').decode(bytes);
+      if (texto.includes('�')) texto = new TextDecoder('windows-1252').decode(bytes); // CSV do Excel
+      const linhas = textoParaLinhas(texto.replace(/^﻿/, ''));
+      leitura.innerHTML = `<p class="importacao__aviso">${linhas.length} ${plural(linhas.length, 'linha lida', 'linhas lidas')} de <strong>${esc(arquivo.name)}</strong>.</p>`;
+      definirLista(linhas);
+    }
+  } catch (e) {
+    console.error('Erro ao ler o arquivo:', e);
+    leitura.innerHTML = `<div class="alert alert--erro">Não foi possível ler o arquivo: ${esc(e.message || 'formato não reconhecido.')}</div>`;
+  }
 }
 
-function analisarListaAlunos() {
-  const texto = document.getElementById('imp-texto').value;
+function carregarTextoColado() {
+  const linhas = textoParaLinhas(document.getElementById('imp-texto').value);
+  if (!linhas.length) { mostrarToast('Cole a lista antes de carregar.', 'erro'); return; }
+  document.getElementById('imp-leitura').innerHTML = '';
+  definirLista(linhas);
+}
+
+// Cada linha: nome; série (e, se vier, um e-mail, que é ignorado).
+// Números longos (matrícula, CPF, telefone) também são ignorados.
+function textoParaLinhas(texto) {
+  return texto.split(/\r?\n/).map(l => l.trim()).filter(Boolean).map((linha, i) => {
+    const campos = linha.split(/[;\t,]/).map(c => c.trim().replace(/^"|"$/g, '').trim())
+      .filter(c => c && !c.includes('@') && !/^\d{5,}$/.test(c));
+    const nome = (campos[0] || '').replace(/\s+/g, ' ');
+    if (i === 0 && /^(nome|aluno|estudante)/i.test(nome)) return null; // cabeçalho
+    const serie = (campos.slice(1).find(c => /^\d/.test(c)) || '').replace(/\s+/g, ' ');
+    return nome ? { nome: nomeProprio(nome), serie } : null;
+  }).filter(Boolean);
+}
+
+// "ANA LAURA DE SOUZA" -> "Ana Laura de Souza" (só mexe em nomes todos em maiúsculas)
+const PARTICULAS_NOME = new Set(['da', 'das', 'de', 'di', 'do', 'dos', 'du', 'e']);
+function nomeProprio(nome) {
+  nome = String(nome).trim().replace(/\s+/g, ' ');
+  if (nome !== nome.toUpperCase()) return nome;
+  return nome.toLowerCase().split(' ')
+    .map((p, i) => (i > 0 && PARTICULAS_NOME.has(p) ? p : p.charAt(0).toUpperCase() + p.slice(1)))
+    .join(' ');
+}
+
+// ---------- PDF ----------
+// O texto é lido no navegador com a pdf.js (carregada só quando um PDF é enviado).
+
+const PDFJS_URL = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
+const PDFJS_WORKER_URL = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+let carregandoPdfJs = null;
+
+function carregarPdfJs() {
+  if (window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
+  carregandoPdfJs ||= new Promise((ok, falha) => {
+    const script = document.createElement('script');
+    script.src = PDFJS_URL;
+    script.onload = () => {
+      window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS_WORKER_URL;
+      ok(window.pdfjsLib);
+    };
+    script.onerror = () => {
+      carregandoPdfJs = null;
+      falha(new Error('o leitor de PDF não carregou. Confira a conexão com a internet e tente de novo.'));
+    };
+    document.head.appendChild(script);
+  });
+  return carregandoPdfJs;
+}
+
+async function lerAlunosDoPdf(arquivo) {
+  const pdfjsLib = await carregarPdfJs();
+  const pdf = await pdfjsLib.getDocument({ data: new Uint8Array(await arquivo.arrayBuffer()) }).promise;
+  const paginas = [];
+  for (let n = 1; n <= pdf.numPages; n++) {
+    const conteudo = await (await pdf.getPage(n)).getTextContent();
+    paginas.push(conteudo.items.filter(it => it.str && it.str.trim())
+      .map(it => ({ texto: it.str.trim(), x: it.transform[4], y: it.transform[5] })));
+  }
+  return alunosDasPaginas(paginas);
+}
+
+// Recebe os pedaços de texto de cada página ({ texto, x, y }) e devolve { alunos: [nomes], serie }.
+// Uma linha de aluno começa pelo número de matrícula, seguido do nome; o que vem depois
+// do nome (e-mail, telefone) é descartado. Nome quebrado em duas linhas é juntado.
+function alunosDasPaginas(paginas) {
+  const alunos = [];
+  let textoTodo = '';
+  for (const itens of paginas) {
+    // Agrupa os pedaços em linhas pela altura (y), de cima para baixo
+    const linhas = [];
+    [...itens].sort((a, b) => b.y - a.y || a.x - b.x).forEach(it => {
+      const linha = linhas.find(l => Math.abs(l.y - it.y) <= 3);
+      if (linha) linha.itens.push(it); else linhas.push({ y: it.y, itens: [it] });
+    });
+    let anterior = null; // colunas do nome e do e-mail da última linha de aluno
+    for (const linha of linhas) {
+      const itensLinha = linha.itens.sort((a, b) => a.x - b.x);
+      textoTodo += itensLinha.map(i => i.texto).join(' ') + '\n';
+
+      const matricula = itensLinha[0].texto.match(/^(\d{4,})(?:\s+(.*))?$/);
+      if (matricula) {
+        const resto = matricula[2] ? [{ texto: matricula[2], x: itensLinha[0].x }, ...itensLinha.slice(1)] : itensLinha.slice(1);
+        const iEmail = resto.findIndex(it => it.texto.includes('@'));
+        const pedacos = iEmail < 0 ? resto : resto.slice(0, iEmail);
+        const bruto = pedacos.map(it => it.texto).join(' ').trim();
+        // "15262 - FULANO" (docente, código de curso) não é aluno: o nome começa por letra
+        if (/^[A-Za-zÀ-ÿ]/.test(bruto) && limparNomePdf(bruto)) {
+          alunos.push(limparNomePdf(bruto));
+          anterior = { xNome: pedacos[0].x, xEmail: iEmail < 0 ? Infinity : resto[iEmail].x };
+        } else {
+          anterior = null;
+        }
+        continue;
+      }
+      if (!anterior) continue;
+      // Linha sem matrícula logo abaixo de um aluno: pode ser o resto do nome ou do e-mail
+      const naColunaNome = itensLinha.filter(it => it.x >= anterior.xNome - 3 && it.x < anterior.xEmail - 3);
+      const fora = itensLinha.filter(it => !naColunaNome.includes(it));
+      if (!fora.every(it => it.x >= anterior.xEmail - 3)) { anterior = null; continue; } // rodapé, cabeçalho...
+      if (!naColunaNome.length) continue; // só o e-mail quebrado
+      const bruto = naColunaNome.map(it => it.texto).join(' ');
+      if (/^[A-Za-zÀ-ÿ' .-]+$/.test(bruto)) alunos[alunos.length - 1] += ' ' + limparNomePdf(bruto);
+      else anterior = null;
+    }
+  }
+  return { alunos: alunos.map(nomeProprio), serie: serieDoTexto(textoTodo) };
+}
+
+function limparNomePdf(texto) {
+  return texto.replace(/\s+/g, ' ').replace(/[^A-Za-zÀ-ÿ' .-]/g, '').replace(/\s+/g, ' ').trim();
+}
+
+// "SEGUNDA SÉRIE" ou "2ª SÉRIE" -> "2ª série"
+function serieDoTexto(texto) {
+  const ordinais = { primeira: 1, segunda: 2, terceira: 3, quarta: 4 };
+  const porExtenso = texto.match(/\b(primeira|segunda|terceira|quarta)\s+s[ée]rie\b/i);
+  if (porExtenso) return `${ordinais[porExtenso[1].toLowerCase()]}ª série`;
+  const numero = texto.match(/\b([1-4])\s*[ªº°oa]?\s*s[ée]rie\b/i);
+  return numero ? `${numero[1]}ª série` : '';
+}
+
+// ---------- Lista editável ----------
+
+function definirLista(linhas) {
+  IMPORTACAO.linhas = linhas.map(l => ({ nome: l.nome || '', serie: l.serie || '' }));
+  IMPORTACAO.resultado = null;
+  document.getElementById('imp-resultado').innerHTML = '';
+  renderListaEditavel();
+  if (IMPORTACAO.linhas.length) document.getElementById('imp-previa').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+// Confere cada linha: série final (a da linha ou a padrão, na grafia já cadastrada),
+// e-mail previsto e problema. A prévia resolve e-mails repetidos dentro da lista;
+// o banco confere os já cadastrados e tem a palavra final.
+function avaliarLinhas() {
+  const padrao = serieSelecionada()?.nome || '';
   const vistos = new Set();
-  IMPORTACAO.linhas = texto.split(/\r?\n/).map(l => l.trim()).filter(Boolean).map((linha, i) => {
-    const campos = linha.split(/[;\t,]/).map(c => c.trim().replace(/^"|"$/g, '').trim()).filter(Boolean);
-    const email = (campos.find(c => c.includes('@')) || '').toLowerCase();
-    const nome = (campos.find(c => !c.includes('@')) || '').replace(/\s+/g, ' ');
-    if (!email && i === 0 && /nome|e-?mail/i.test(linha)) return null; // cabeçalho
+  const loginsPrevia = new Set();
+  return IMPORTACAO.linhas.map(l => {
+    const nome = l.nome.trim().replace(/\s+/g, ' ');
+    const digitada = l.serie.trim().replace(/\s+/g, ' ') || padrao;
+    const existente = IMPORTACAO.series.find(s => s.nome.toLowerCase() === digitada.toLowerCase());
+    const serie = existente ? existente.nome : digitada;
+    const chave = `${normalizarNome(nome)}|${serie.toLowerCase()}`;
     let problema = null;
     if (!nome) problema = 'sem nome';
-    else if (!email) problema = 'sem e-mail';
-    else if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) problema = 'e-mail inválido';
-    else if (vistos.has(email)) problema = 'repetido na lista';
-    vistos.add(email);
-    return { nome, email, problema };
-  }).filter(Boolean);
-
-  const validas = IMPORTACAO.linhas.filter(l => !l.problema);
-  const comProblema = IMPORTACAO.linhas.filter(l => l.problema);
-  const avisoProblema = comProblema.length
-    ? ` · <span class="falta">${comProblema.length} ${plural(comProblema.length, 'linha com problema não será enviada', 'linhas com problema não serão enviadas')}</span>`
-    : '';
-  document.getElementById('imp-previa').innerHTML = !IMPORTACAO.linhas.length ? '' : `
-    <p class="importacao__resumo"><strong>${validas.length}</strong> ${plural(validas.length, 'aluno pronto', 'alunos prontos')} para cadastrar${avisoProblema}</p>
-    <div class="relatorio__grupo importacao__tabela">
-      <table class="relatorio__tabela">
-        <thead><tr><th>Nome</th><th>E-mail</th><th></th></tr></thead>
-        <tbody>${[...comProblema, ...validas].map(l => `
-          <tr><td>${esc(l.nome) || '—'}</td><td>${esc(l.email) || '—'}</td><td>${l.problema ? `<span class="falta">${l.problema}</span>` : 'ok'}</td></tr>`).join('')}
-        </tbody>
-      </table>
-    </div>`;
-  atualizarBotaoImportar();
+    else if (!/[a-z]/.test(normalizarNome(nome))) problema = 'nome inválido';
+    else if (!serie) problema = 'sem série';
+    else if (!/^\d/.test(serie)) problema = 'a série deve começar pelo número do ano';
+    else if (serie.length > 30) problema = 'série com mais de 30 caracteres';
+    else if (vistos.has(chave)) problema = 'repetido na lista';
+    vistos.add(chave);
+    const login = problema ? null : gerarLoginAluno(nome, loginsPrevia);
+    if (login) loginsPrevia.add(login);
+    return { nome, serie, serieNova: !!serie && !existente, email: login ? `${login}@${DOMINIO_EMAIL_ALUNOS}` : '', problema };
+  });
 }
 
-function atualizarBotaoImportar() {
+function renderListaEditavel() {
+  const area = document.getElementById('imp-previa');
+  if (!area) return;
+  if (!IMPORTACAO.linhas.length) { area.innerHTML = ''; atualizarBotaoImportar(); return; }
+  const padrao = serieSelecionada()?.nome || '';
+  area.innerHTML = `
+    <hr class="divider">
+    <h3 class="secao-titulo">2. Conferir e editar</h3>
+    <p class="vagas-info">Corrija o nome e a série de quem precisar, remova quem não deve ser cadastrado ou adicione alguém que faltou.
+      Cada aluno recebe um e-mail no padrão <strong>aluno.nome@${esc(DOMINIO_EMAIL_ALUNOS)}</strong>; o login é o que vem antes do @.
+      Se o e-mail já existir, o sistema usa o sobrenome (aluno.nome.sobrenome) e, se preciso, um número: o definitivo aparece depois de salvar.</p>
+    <div class="importacao__linha">
+      <div class="field">
+        <label for="imp-serie-todos">Mudar a série de todos</label>
+        <input type="text" id="imp-serie-todos" maxlength="30" list="imp-series-lista" placeholder="${EXEMPLO_SERIE}">
+        <datalist id="imp-series-lista">${IMPORTACAO.series.map(s => `<option value="${esc(s.nome)}">`).join('')}</datalist>
+      </div>
+      <button class="btn btn-outline btn--sm" type="button" onclick="aplicarSerieTodos()">Aplicar a todos</button>
+    </div>
+    <p class="importacao__resumo" id="imp-resumo"></p>
+    <div class="relatorio__grupo importacao__tabela importacao__tabela--editavel">
+      <table class="relatorio__tabela importacao__editavel">
+        <thead><tr><th>#</th><th>Nome do aluno</th><th>Série</th><th>E-mail previsto</th><th>Situação</th><th><span class="sr-only">Remover</span></th></tr></thead>
+        <tbody>${IMPORTACAO.linhas.map((l, i) => `
+          <tr id="imp-linha-${i}">
+            <td class="importacao__num">${i + 1}</td>
+            <td><input type="text" aria-label="Nome do aluno ${i + 1}" maxlength="120" value="${esc(l.nome)}" oninput="editarLinha(${i}, 'nome', this.value)"></td>
+            <td><input type="text" aria-label="Série do aluno ${i + 1}" maxlength="30" list="imp-series-lista" value="${esc(l.serie)}" placeholder="${esc(padrao || 'Ex.: 2°B')}" oninput="editarLinha(${i}, 'serie', this.value)"></td>
+            <td id="imp-email-${i}" class="importacao__email"></td>
+            <td id="imp-status-${i}"></td>
+            <td><button class="btn btn-outline btn--sm" type="button" onclick="removerLinha(${i})" aria-label="Remover ${esc(l.nome) || `linha ${i + 1}`}" title="Remover">✕</button></td>
+          </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>
+    <button class="btn btn-outline btn--sm importacao__adicionar" type="button" onclick="adicionarLinha()">+ Adicionar aluno</button>`;
+  atualizarStatusLinhas();
+}
+
+// Atualiza e-mail, situação, resumo e botão sem redesenhar os campos (não tira o foco de quem digita)
+function atualizarStatusLinhas() {
+  const avaliadas = avaliarLinhas();
+  avaliadas.forEach((l, i) => {
+    const email = document.getElementById(`imp-email-${i}`);
+    const status = document.getElementById(`imp-status-${i}`);
+    if (!email || !status) return;
+    email.textContent = l.email || '—';
+    status.innerHTML = l.problema ? `<span class="falta">${esc(l.problema)}</span>`
+      : `ok${l.serieNova ? ' <span class="tag">série nova</span>' : ''}`;
+  });
+  const validas = avaliadas.filter(l => !l.problema).length;
+  const comProblema = avaliadas.length - validas;
+  const resumo = document.getElementById('imp-resumo');
+  if (resumo) {
+    resumo.innerHTML = `<strong>${validas}</strong> ${plural(validas, 'aluno pronto', 'alunos prontos')} para cadastrar${comProblema
+      ? ` · <span class="falta">${comProblema} ${plural(comProblema, 'linha com problema não será enviada', 'linhas com problema não serão enviadas')}</span>` : ''}`;
+  }
+  atualizarBotaoImportar(avaliadas);
+}
+
+function editarLinha(i, campo, valor) {
+  if (!IMPORTACAO.linhas[i]) return;
+  IMPORTACAO.linhas[i][campo] = valor;
+  atualizarStatusLinhas();
+}
+
+function removerLinha(i) {
+  IMPORTACAO.linhas.splice(i, 1);
+  renderListaEditavel();
+}
+
+function adicionarLinha() {
+  IMPORTACAO.linhas.push({ nome: '', serie: IMPORTACAO.linhas.at(-1)?.serie || '' });
+  renderListaEditavel();
+  document.querySelector(`#imp-linha-${IMPORTACAO.linhas.length - 1} input`)?.focus();
+}
+
+function aplicarSerieTodos() {
+  const campo = document.getElementById('imp-serie-todos');
+  const serie = campo.value.trim().replace(/\s+/g, ' ');
+  if (!serie) { mostrarToast('Digite a série.', 'erro'); campo.focus(); return; }
+  if (!/^\d/.test(serie)) { mostrarToast('Comece pelo número do ano, como 2°Série JD, 2ºAno JD ou 2°B.', 'erro'); campo.focus(); return; }
+  IMPORTACAO.linhas.forEach(l => { l.serie = serie; });
+  renderListaEditavel();
+  mostrarToast(`Série ${serie} aplicada a ${IMPORTACAO.linhas.length} ${plural(IMPORTACAO.linhas.length, 'aluno', 'alunos')}.`);
+}
+
+function atualizarBotaoImportar(avaliadas = avaliarLinhas()) {
   const acao = document.getElementById('imp-acao');
   if (!acao) return;
-  const serie = serieSelecionada();
-  const total = IMPORTACAO.linhas.filter(l => !l.problema).length;
-  const falta = !serie ? 'Selecione a série' : !total ? 'Carregue a lista de alunos'
+  const validas = avaliadas.filter(l => !l.problema);
+  const total = validas.length;
+  if (!IMPORTACAO.linhas.length) { acao.innerHTML = ''; return; }
+  const series = [...new Set(validas.map(l => l.serie))];
+  const novas = [...new Set(validas.filter(l => l.serieNova).map(l => l.serie))];
+  const travam = series.filter(nome => IMPORTACAO.series.some(s => s.nome === nome && s.alunos === 0));
+  const falta = !total ? 'Nenhum aluno pronto para salvar'
     : total > 500 ? 'Envie no máximo 500 alunos por vez' : null;
+  const avisos = falta ? '' : [
+    novas.length ? `${plural(novas.length, 'Série nova', 'Séries novas')}, ${plural(novas.length, 'criada', 'criadas')} ao salvar: <strong>${novas.map(esc).join(', ')}</strong>.` : '',
+    novas.length || travam.length ? 'Depois de salvar, o nome dessas séries fica travado.' : '',
+    'Cada aluno recebe uma conta de acesso.',
+  ].filter(Boolean).join(' ');
   acao.innerHTML = `
     <hr class="divider">
-    ${!falta && serie.alunos === 0 ? '<p class="importacao__aviso">Ao salvar, o nome da série fica travado e cada aluno recebe uma conta de acesso.</p>' : ''}
+    ${avisos ? `<p class="importacao__aviso">${avisos}</p>` : ''}
     <button class="btn btn-primary" type="button" id="imp-salvar" onclick="salvarListaAlunos()" ${falta ? 'disabled' : ''}>
-      ${falta || `Salvar ${total} ${plural(total, 'aluno', 'alunos')} em ${esc(serie.nome)}`}
+      ${falta || `Salvar ${total} ${plural(total, 'aluno', 'alunos')}${series.length === 1 ? ` em ${esc(series[0])}` : ` em ${series.length} séries`}`}
     </button>`;
 }
 
 async function salvarListaAlunos() {
-  const serie = serieSelecionada();
-  const alunos = IMPORTACAO.linhas.filter(l => !l.problema).map(({ nome, email }) => ({ nome, email }));
-  if (!serie || !alunos.length) return;
+  const alunos = avaliarLinhas().filter(l => !l.problema).map(({ nome, serie }) => ({ nome, serie }));
+  if (!alunos.length) return;
   const botao = document.getElementById('imp-salvar');
   botao.disabled = true;
   botao.textContent = 'Salvando...';
   try {
-    const resultado = await cadastrarAlunos(serie.nome, alunos);
+    const resultado = await cadastrarAlunosAuto(alunos);
+    IMPORTACAO.linhas = [];
     document.getElementById('imp-texto').value = '';
     document.getElementById('imp-arquivo').value = '';
-    analisarListaAlunos();
-    await carregarSeries(serie.nome);
-    mostrarResultadoImportacao(serie.nome, resultado);
+    document.getElementById('imp-leitura').innerHTML = '';
+    await carregarSeries(); // redesenha a lista (agora vazia) e o botão
+    mostrarResultadoImportacao(resultado);
   } catch (e) {
     console.error('Erro ao cadastrar alunos:', e);
-    mostrarToast(`Erro ao cadastrar: ${e.message || 'falha no servidor.'}`, 'erro');
+    mostrarToast(`Erro ao cadastrar: ${e.message || 'falha no servidor.'} Nada foi salvo.`, 'erro');
     atualizarBotaoImportar();
   }
 }
 
-function mostrarResultadoImportacao(serie, resultado) {
-  IMPORTACAO.resultado = { serie, linhas: resultado };
-  const novos = resultado.filter(r => r.situacao.startsWith('cadastrado')).length;
+function mostrarResultadoImportacao(resultado) {
+  IMPORTACAO.resultado = resultado;
+  const novos = resultado.filter(r => r.situacao === 'cadastrado').length;
   const ignorados = resultado.length - novos;
   const avisoIgnorados = ignorados
     ? ` ${ignorados} ${plural(ignorados, 'não foi cadastrado', 'não foram cadastrados')} (veja a situação abaixo).`
@@ -673,16 +937,17 @@ function mostrarResultadoImportacao(serie, resultado) {
   const area = document.getElementById('imp-resultado');
   area.innerHTML = `
     <div class="alert alert--info importacao__fim">
-      <strong>${novos} ${plural(novos, 'aluno cadastrado', 'alunos cadastrados')} em ${esc(serie)}.</strong>${avisoIgnorados}
+      <strong>${novos} ${plural(novos, 'aluno cadastrado', 'alunos cadastrados')}.</strong>${avisoIgnorados}
       <br>Baixe os logins e senhas agora: as senhas iniciais não aparecem de novo.
     </div>
     <button class="btn btn-outline btn--sm" type="button" onclick="baixarLoginsImportados()">Baixar logins e senhas (.csv)</button>
     <div class="relatorio__grupo importacao__tabela">
       <table class="relatorio__tabela">
-        <thead><tr><th>Nome</th><th>Login</th><th>Senha inicial</th><th>Situação</th></tr></thead>
+        <thead><tr><th>Nome</th><th>Série</th><th>E-mail</th><th>Login</th><th>Senha inicial</th><th>Situação</th></tr></thead>
         <tbody>${resultado.map(r => `
-          <tr><td>${esc(r.aluno_nome)}</td><td>${esc(r.login)}</td><td>${esc(r.senha_inicial) || '—'}</td>
-          <td>${r.situacao.startsWith('cadastrado') ? esc(r.situacao) : `<span class="falta">${esc(r.situacao)}</span>`}</td></tr>`).join('')}
+          <tr><td>${esc(r.aluno_nome)}</td><td>${esc(r.aluno_serie) || '—'}</td><td>${esc(r.aluno_email) || '—'}</td>
+          <td>${esc(r.login) || '—'}</td><td>${esc(r.senha_inicial) || '—'}</td>
+          <td>${r.situacao === 'cadastrado' ? esc(r.situacao) : `<span class="falta">${esc(r.situacao)}</span>`}</td></tr>`).join('')}
         </tbody>
       </table>
     </div>`;
@@ -690,14 +955,16 @@ function mostrarResultadoImportacao(serie, resultado) {
 }
 
 function baixarLoginsImportados() {
-  const { serie, linhas } = IMPORTACAO.resultado || {};
+  const linhas = IMPORTACAO.resultado;
   if (!linhas) return;
   const campo = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
-  const csv = [['Nome', 'Login', 'Senha inicial', 'Situação'], ...linhas.map(r => [r.aluno_nome, r.login, r.senha_inicial || '', r.situacao])]
+  const csv = [['Nome', 'Série', 'E-mail', 'Login', 'Senha inicial', 'Situação'],
+    ...linhas.map(r => [r.aluno_nome, r.aluno_serie, r.aluno_email, r.login, r.senha_inicial || '', r.situacao])]
     .map(l => l.map(campo).join(';')).join('\r\n');
+  const series = [...new Set(linhas.map(r => r.aluno_serie).filter(Boolean))];
   const link = document.createElement('a');
   link.href = URL.createObjectURL(new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8' }));
-  link.download = `logins-${serie.replace(/[^\w-]+/g, '_')}.csv`;
+  link.download = `logins-${(series.length === 1 ? series[0] : 'alunos').replace(/[^\w-]+/g, '_')}.csv`;
   link.click();
   setTimeout(() => URL.revokeObjectURL(link.href), 1000);
 }

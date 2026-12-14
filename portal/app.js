@@ -25,6 +25,8 @@ async function init() {
     document.getElementById('user-welcome').textContent = `Olá, ${PERFIL.nome.split(' ')[0]}`;
     aplicarPrazoDosCards();
     atualizarStatusGeral();
+    // provas-aluno.js; se ainda não carregou, ele mesmo chama ao carregar (não bloqueia os outros cards)
+    if (typeof atualizarStatusProvas === 'function') atualizarStatusProvas();
     await atualizarStatusCards();
   } catch (erro) {
     console.error('❌ Erro ao inicializar app:', erro);
@@ -98,15 +100,20 @@ function abrirModal(tipo) {
   const body = document.getElementById('modal-body');
   body.innerHTML = '<div class="loading">Carregando...</div>';
 
-  const titulos = { tutoria: 'Tutoria', eletivas: 'Eletivas', clubinhos: 'Clubinhos' };
+  const titulos = { tutoria: 'Tutoria', eletivas: 'Eletivas', clubinhos: 'Clubinhos', provas: 'Provas' };
   document.getElementById('modal-title').textContent = titulos[tipo];
 
-  if (tipo === 'tutoria') renderTutoria();
+  if (tipo === 'provas') renderProvasAluno(); // provas-aluno.js
+  else if (tipo === 'tutoria') renderTutoria();
   else if (tipo === 'eletivas') renderEletivas();
   else if (tipo === 'clubinhos') renderClubbinhos();
 }
 
 function fecharModal() {
+  // Prova em andamento com respostas marcadas (provas-aluno.js)
+  if (typeof provaEmAndamento === 'function' && provaEmAndamento()
+      && !confirm('Sair da prova? As respostas marcadas serão perdidas.')) return;
+  if (typeof RESPONDENDO !== 'undefined') RESPONDENDO = null;
   document.getElementById('modal-container').style.display = 'none';
 }
 

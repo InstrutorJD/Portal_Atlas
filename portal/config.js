@@ -7,3 +7,7 @@
 // =============================================
 window.VITE_SUPABASE_URL = 'https://cmtszlqotkexoxxhjftk.supabase.co';
 window.VITE_SUPABASE_ANON_KEY = 'sb_publishable_6CSIytivWiqL37QXz7lYzQ_rwZom6Vi';
+
+// Domínio dos e-mails gerados no cadastro automático de alunos (aluno.nome@DOMÍNIO).
+// O e-mail serve só como login: nenhuma mensagem é enviada para ele.
+window.ATLAS_DOMINIO_EMAIL_ALUNOS = 'example.com';

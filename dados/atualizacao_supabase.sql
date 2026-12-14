@@ -13,6 +13,10 @@
 -- PARTE 3 — Perfis das contas de teste e ligação auth_id pelo e-mail
 -- PARTE 4 — Séries (nome travado depois que tem alunos) e cadastro de
 --           listas de alunos pela coordenação (função cadastrar_alunos)
+-- PARTE 5 — Cadastro automático de alunos só com nome e série: o e-mail
+--           padrão aluno.nome@domínio é gerado pelo banco (cadastrar_alunos_auto)
+-- PARTE 6 — Provas criadas pela coordenação para as séries escolhidas
+--           (tabelas provas, prova_questoes, prova_gabarito, prova_respostas)
 -- No fim aparece uma tabela de conferência com o perfil de cada usuário.
 -- =============================================
 
@@ -538,6 +542,381 @@ $$;
 
 REVOKE ALL ON FUNCTION cadastrar_alunos(TEXT, JSONB) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION cadastrar_alunos(TEXT, JSONB) TO authenticated;
+
+-- #############################################
+-- PARTE 5 — CADASTRO AUTOMÁTICO DE ALUNOS (NOME + SÉRIE)
+-- A coordenação envia só o nome e a série. O e-mail que vier na lista
+-- (normalmente o institucional) é ignorado: o banco gera um e-mail padrão
+--   aluno.<primeiro nome>@<domínio>                  ex.: aluno.lais@example.com
+-- Se esse já existir:  aluno.<primeiro>.<último>      ex.: aluno.lais.souza@...
+-- e depois:            aluno.<primeiro>.<último>2, 3, ...
+-- O login é o início do e-mail (aluno.lais). Senha inicial: último nome,
+-- minúsculo e sem acento, + ano atual. Ex.: souza2026
+-- A série é criada se ainda não existir. Aluno com o mesmo nome na mesma
+-- série é considerado já cadastrado (a lista pode ser enviada de novo).
+-- #############################################
+
+-- "Laís  Souza" -> "lais souza" (minúsculo, sem acento, espaços simples)
+CREATE OR REPLACE FUNCTION nome_normalizado(p_texto TEXT)
+RETURNS TEXT
+LANGUAGE sql
+IMMUTABLE
+AS $$
+  SELECT lower(translate(regexp_replace(btrim(COALESCE(p_texto, '')), '\s+', ' ', 'g'),
+    'ÁÀÂÃÄáàâãäÉÈÊËéèêëÍÌÎÏíìîïÓÒÔÕÖóòôõöÚÙÛÜúùûüÇçÑñ',
+    'AAAAAaaaaaEEEEeeeeIIIIiiiiOOOOOoooooUUUUuuuuCcNn'));
+$$;
+
+-- Uma palavra do nome em formato de e-mail: "D'Ávila" -> "davila"
+CREATE OR REPLACE FUNCTION slug_nome(p_texto TEXT)
+RETURNS TEXT
+LANGUAGE sql
+IMMUTABLE
+AS $$
+  SELECT regexp_replace(nome_normalizado(p_texto), '[^a-z0-9]', '', 'g');
+$$;
+
+-- p_alunos: [{"nome": "...", "serie": "..."}, ...]   p_dominio: "example.com"
+CREATE OR REPLACE FUNCTION cadastrar_alunos_auto(p_alunos JSONB, p_dominio TEXT)
+RETURNS TABLE (aluno_nome TEXT, aluno_serie TEXT, aluno_email TEXT, login TEXT, senha_inicial TEXT, situacao TEXT)
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public, extensions
+AS $$
+DECLARE
+  item       JSONB;
+  v_dominio  TEXT := lower(btrim(COALESCE(p_dominio, '')));
+  v_serie    TEXT;
+  v_primeiro TEXT;
+  v_ultimo   TEXT;
+  v_n        INT;
+  v_uid      UUID;
+BEGIN
+  IF NOT COALESCE((get_colaborador_logado()).is_coordenador, false) THEN
+    RAISE EXCEPTION 'Apenas a coordenação pode cadastrar alunos.' USING ERRCODE = '42501';
+  END IF;
+  IF v_dominio !~ '^[a-z0-9-]+(\.[a-z0-9-]+)+$' THEN
+    RAISE EXCEPTION 'Domínio de e-mail inválido: %', p_dominio;
+  END IF;
+  IF jsonb_typeof(p_alunos) IS DISTINCT FROM 'array' THEN
+    RAISE EXCEPTION 'A lista de alunos deve ser um array JSON.';
+  END IF;
+  IF jsonb_array_length(p_alunos) NOT BETWEEN 1 AND 500 THEN
+    RAISE EXCEPTION 'Envie de 1 a 500 alunos por vez.';
+  END IF;
+
+  -- Dois cadastros ao mesmo tempo não podem gerar o mesmo e-mail
+  PERFORM pg_advisory_xact_lock(hashtext('cadastrar_alunos_auto'));
+
+  FOR item IN SELECT * FROM jsonb_array_elements(p_alunos) LOOP
+    aluno_nome    := regexp_replace(btrim(COALESCE(item->>'nome', '')), '\s+', ' ', 'g');
+    aluno_serie   := regexp_replace(btrim(COALESCE(item->>'serie', '')), '\s+', ' ', 'g');
+    aluno_email   := NULL;
+    login         := NULL;
+    senha_inicial := NULL;
+    v_primeiro    := slug_nome(split_part(aluno_nome, ' ', 1));
+    v_ultimo      := slug_nome(regexp_replace(aluno_nome, '^.*\s', ''));
+
+    IF v_primeiro = '' OR v_ultimo = '' THEN
+      situacao := 'nome inválido';
+      RETURN NEXT; CONTINUE;
+    END IF;
+    IF aluno_serie !~ '^\d' OR char_length(aluno_serie) > 30 THEN
+      situacao := 'série inválida';
+      RETURN NEXT; CONTINUE;
+    END IF;
+
+    -- Usa a grafia da série já cadastrada ("2ºb" -> "2ºB") ou cria a série
+    SELECT s.nome INTO v_serie FROM series s WHERE lower(s.nome) = lower(aluno_serie);
+    IF v_serie IS NULL THEN
+      INSERT INTO series (nome) VALUES (aluno_serie);
+      v_serie := aluno_serie;
+    END IF;
+    aluno_serie := v_serie;
+
+    IF EXISTS (SELECT 1 FROM alunos a
+               WHERE a.serie = v_serie AND nome_normalizado(a.nome) = nome_normalizado(aluno_nome)) THEN
+      situacao := 'já cadastrado nesta série';
+      RETURN NEXT; CONTINUE;
+    END IF;
+
+    -- Primeiro login livre (entre alunos, colaboradores e contas de acesso)
+    v_n := 1;
+    LOOP
+      login := CASE
+        WHEN v_n = 1 THEN 'aluno.' || v_primeiro
+        WHEN v_ultimo = v_primeiro THEN 'aluno.' || v_primeiro || v_n
+        WHEN v_n = 2 THEN 'aluno.' || v_primeiro || '.' || v_ultimo
+        ELSE 'aluno.' || v_primeiro || '.' || v_ultimo || (v_n - 1)
+      END;
+      EXIT WHEN NOT EXISTS (
+        SELECT 1 FROM (
+          SELECT email FROM alunos
+          UNION ALL SELECT email FROM colaboradores WHERE email IS NOT NULL
+          UNION ALL SELECT email FROM auth.users WHERE email IS NOT NULL
+        ) t
+        WHERE lower(split_part(t.email, '@', 1)) = login
+      );
+      v_n := v_n + 1;
+    END LOOP;
+
+    aluno_email   := login || '@' || v_dominio;
+    senha_inicial := v_ultimo || extract(year FROM now())::int;
+    v_uid         := gen_random_uuid();
+
+    INSERT INTO auth.users (
+      instance_id, id, aud, role, email, encrypted_password,
+      email_confirmed_at, raw_app_meta_data, raw_user_meta_data,
+      created_at, updated_at,
+      confirmation_token, email_change, email_change_token_new, recovery_token
+    ) VALUES (
+      '00000000-0000-0000-0000-000000000000', v_uid, 'authenticated', 'authenticated',
+      aluno_email, extensions.crypt(senha_inicial, extensions.gen_salt('bf')),
+      now(), '{"provider":"email","providers":["email"]}', jsonb_build_object('nome', aluno_nome),
+      now(), now(), '', '', '', ''
+    );
+    INSERT INTO auth.identities (
+      id, user_id, provider_id, identity_data, provider, last_sign_in_at, created_at, updated_at
+    ) VALUES (
+      gen_random_uuid(), v_uid, v_uid::text,
+      jsonb_build_object('sub', v_uid::text, 'email', aluno_email, 'email_verified', true),
+      'email', now(), now(), now()
+    );
+    INSERT INTO alunos (nome, email, serie, auth_id) VALUES (aluno_nome, aluno_email, v_serie, v_uid);
+
+    situacao := 'cadastrado';
+    RETURN NEXT;
+  END LOOP;
+END;
+$$;
+
+REVOKE ALL ON FUNCTION cadastrar_alunos_auto(JSONB, TEXT) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION cadastrar_alunos_auto(JSONB, TEXT) TO authenticated;
+
+-- #############################################
+-- PARTE 6 — PROVAS CRIADAS PELA COORDENAÇÃO
+-- A coordenação cria provas (questões de múltipla escolha) e escolhe para
+-- quais séries elas aparecem. O aluno vê só as provas publicadas para a
+-- própria série e responde uma vez. O gabarito fica numa tabela que o aluno
+-- não lê: a correção é feita no banco (função responder_prova).
+-- #############################################
+
+CREATE TABLE IF NOT EXISTS provas (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  titulo TEXT NOT NULL CHECK (char_length(btrim(titulo)) BETWEEN 1 AND 150),
+  instrucoes TEXT,
+  series TEXT[] NOT NULL DEFAULT '{}',      -- nomes das séries que veem a prova
+  publicada BOOLEAN NOT NULL DEFAULT false,  -- rascunho não aparece para os alunos
+  criado_por UUID REFERENCES colaboradores(id) ON DELETE SET NULL,
+  criado_em TIMESTAMP WITH TIME ZONE DEFAULT timezone('utc', now()),
+  atualizado_em TIMESTAMP WITH TIME ZONE DEFAULT timezone('utc', now())
+);
+
+CREATE TABLE IF NOT EXISTS prova_questoes (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  prova_id UUID NOT NULL REFERENCES provas(id) ON DELETE CASCADE,
+  ordem INT NOT NULL CHECK (ordem > 0),
+  enunciado TEXT NOT NULL CHECK (char_length(btrim(enunciado)) > 0),
+  alternativas JSONB NOT NULL CHECK (jsonb_typeof(alternativas) = 'array'
+    AND jsonb_array_length(alternativas) BETWEEN 2 AND 6),   -- ["texto A", "texto B", ...]
+  UNIQUE (prova_id, ordem)
+);
+
+-- Índice (0 = A, 1 = B, ...) da alternativa correta. Só a coordenação lê.
+CREATE TABLE IF NOT EXISTS prova_gabarito (
+  questao_id UUID PRIMARY KEY REFERENCES prova_questoes(id) ON DELETE CASCADE,
+  correta INT NOT NULL CHECK (correta >= 0)
+);
+
+CREATE TABLE IF NOT EXISTS prova_respostas (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  prova_id UUID NOT NULL REFERENCES provas(id) ON DELETE CASCADE,
+  aluno_id UUID NOT NULL REFERENCES alunos(id) ON DELETE CASCADE,
+  respostas JSONB NOT NULL,                 -- {"<questao_id>": 2, ...} (índice marcado)
+  acertos INT NOT NULL CHECK (acertos >= 0),
+  total INT NOT NULL CHECK (total > 0),
+  enviado_em TIMESTAMP WITH TIME ZONE DEFAULT timezone('utc', now()),
+  UNIQUE (prova_id, aluno_id)
+);
+
+CREATE INDEX IF NOT EXISTS prova_questoes_prova ON prova_questoes (prova_id, ordem);
+
+ALTER TABLE provas ENABLE ROW LEVEL SECURITY;
+ALTER TABLE prova_questoes ENABLE ROW LEVEL SECURITY;
+ALTER TABLE prova_gabarito ENABLE ROW LEVEL SECURITY;
+ALTER TABLE prova_respostas ENABLE ROW LEVEL SECURITY;
+
+-- Coordenação vê todas; aluno vê as publicadas para a própria série.
+-- Gravação só pelas funções abaixo (sem políticas de INSERT/UPDATE).
+DROP POLICY IF EXISTS "provas_select" ON provas;
+CREATE POLICY "provas_select" ON provas FOR SELECT USING (
+  (get_colaborador_logado()).is_coordenador = true
+  OR (publicada AND (get_aluno_logado()).serie = ANY (series))
+);
+DROP POLICY IF EXISTS "provas_delete_coordenador" ON provas;
+CREATE POLICY "provas_delete_coordenador" ON provas
+  FOR DELETE USING ((get_colaborador_logado()).is_coordenador = true);
+
+-- Questões: quem vê a prova vê as questões (a política de provas vale dentro do EXISTS)
+DROP POLICY IF EXISTS "prova_questoes_select" ON prova_questoes;
+CREATE POLICY "prova_questoes_select" ON prova_questoes FOR SELECT USING (
+  EXISTS (SELECT 1 FROM provas p WHERE p.id = prova_questoes.prova_id)
+);
+
+DROP POLICY IF EXISTS "prova_gabarito_select" ON prova_gabarito;
+CREATE POLICY "prova_gabarito_select" ON prova_gabarito
+  FOR SELECT USING ((get_colaborador_logado()).is_coordenador = true);
+
+DROP POLICY IF EXISTS "prova_respostas_select" ON prova_respostas;
+CREATE POLICY "prova_respostas_select" ON prova_respostas FOR SELECT USING (
+  aluno_id = (get_aluno_logado()).id
+  OR (get_colaborador_logado()).is_coordenador = true
+);
+
+-- Cria (p_id nulo) ou altera uma prova. p_questoes:
+--   [{"enunciado": "...", "alternativas": ["...", "..."], "correta": 0}, ...]
+-- Com p_questoes nulo, só título, instruções, séries e publicação mudam.
+-- Depois que algum aluno respondeu, as questões não podem mais mudar.
+CREATE OR REPLACE FUNCTION salvar_prova(
+  p_id UUID, p_titulo TEXT, p_instrucoes TEXT, p_series TEXT[], p_publicada BOOLEAN, p_questoes JSONB
+)
+RETURNS UUID
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+AS $$
+DECLARE
+  v_id      UUID := p_id;
+  v_series  TEXT[];
+  q         JSONB;
+  v_ordem   INT := 0;
+  v_questao UUID;
+  v_n_alt   INT;
+  v_correta INT;
+BEGIN
+  IF NOT COALESCE((get_colaborador_logado()).is_coordenador, false) THEN
+    RAISE EXCEPTION 'Apenas a coordenação pode criar provas.' USING ERRCODE = '42501';
+  END IF;
+  IF char_length(btrim(COALESCE(p_titulo, ''))) NOT BETWEEN 1 AND 150 THEN
+    RAISE EXCEPTION 'Dê um título de até 150 caracteres à prova.';
+  END IF;
+
+  -- Séries: só as cadastradas, na grafia cadastrada, sem repetição
+  SELECT COALESCE(array_agg(DISTINCT s.nome ORDER BY s.nome), '{}') INTO v_series
+  FROM series s WHERE lower(s.nome) IN (SELECT lower(x) FROM unnest(COALESCE(p_series, '{}')) x);
+  IF cardinality(v_series) <> (SELECT count(DISTINCT lower(x)) FROM unnest(COALESCE(p_series, '{}')) x) THEN
+    RAISE EXCEPTION 'Alguma série escolhida não está cadastrada.';
+  END IF;
+  IF p_publicada AND cardinality(v_series) = 0 THEN
+    RAISE EXCEPTION 'Escolha ao menos uma série para publicar a prova.';
+  END IF;
+
+  IF v_id IS NULL THEN
+    IF p_questoes IS NULL THEN
+      RAISE EXCEPTION 'A prova precisa de questões.';
+    END IF;
+    INSERT INTO provas (titulo, instrucoes, series, publicada, criado_por)
+    VALUES (btrim(p_titulo), NULLIF(btrim(COALESCE(p_instrucoes, '')), ''), v_series, p_publicada, (get_colaborador_logado()).id)
+    RETURNING id INTO v_id;
+  ELSE
+    UPDATE provas SET
+      titulo = btrim(p_titulo),
+      instrucoes = NULLIF(btrim(COALESCE(p_instrucoes, '')), ''),
+      series = v_series,
+      publicada = p_publicada,
+      atualizado_em = timezone('utc', now())
+    WHERE id = v_id;
+    IF NOT FOUND THEN
+      RAISE EXCEPTION 'Prova não encontrada.';
+    END IF;
+  END IF;
+
+  IF p_questoes IS NOT NULL THEN
+    IF EXISTS (SELECT 1 FROM prova_respostas r WHERE r.prova_id = v_id) THEN
+      RAISE EXCEPTION 'Esta prova já tem respostas de alunos: as questões não podem mais ser alteradas.';
+    END IF;
+    IF jsonb_typeof(p_questoes) IS DISTINCT FROM 'array' OR jsonb_array_length(p_questoes) NOT BETWEEN 1 AND 200 THEN
+      RAISE EXCEPTION 'A prova deve ter de 1 a 200 questões.';
+    END IF;
+
+    DELETE FROM prova_questoes WHERE prova_id = v_id;
+    FOR q IN SELECT * FROM jsonb_array_elements(p_questoes) LOOP
+      v_ordem := v_ordem + 1;
+      v_n_alt := CASE WHEN jsonb_typeof(q->'alternativas') = 'array' THEN jsonb_array_length(q->'alternativas') ELSE 0 END;
+      v_correta := CASE WHEN jsonb_typeof(q->'correta') = 'number' THEN (q->>'correta')::INT ELSE -1 END;
+      IF char_length(btrim(COALESCE(q->>'enunciado', ''))) = 0 THEN
+        RAISE EXCEPTION 'A questão % está sem enunciado.', v_ordem;
+      END IF;
+      IF v_n_alt NOT BETWEEN 2 AND 6
+         OR EXISTS (SELECT 1 FROM jsonb_array_elements(q->'alternativas') a
+                    WHERE jsonb_typeof(a) <> 'string' OR btrim(a #>> '{}') = '') THEN
+        RAISE EXCEPTION 'A questão % precisa de 2 a 6 alternativas preenchidas.', v_ordem;
+      END IF;
+      IF v_correta NOT BETWEEN 0 AND v_n_alt - 1 THEN
+        RAISE EXCEPTION 'Marque a alternativa correta da questão %.', v_ordem;
+      END IF;
+
+      INSERT INTO prova_questoes (prova_id, ordem, enunciado, alternativas)
+      VALUES (v_id, v_ordem, btrim(q->>'enunciado'),
+              (SELECT jsonb_agg(btrim(a #>> '{}') ORDER BY i) FROM jsonb_array_elements(q->'alternativas') WITH ORDINALITY t(a, i)))
+      RETURNING id INTO v_questao;
+      INSERT INTO prova_gabarito (questao_id, correta) VALUES (v_questao, v_correta);
+    END LOOP;
+  ELSIF NOT EXISTS (SELECT 1 FROM prova_questoes WHERE prova_id = v_id) THEN
+    RAISE EXCEPTION 'A prova precisa de questões.';
+  END IF;
+
+  RETURN v_id;
+END;
+$$;
+
+REVOKE ALL ON FUNCTION salvar_prova(UUID, TEXT, TEXT, TEXT[], BOOLEAN, JSONB) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION salvar_prova(UUID, TEXT, TEXT, TEXT[], BOOLEAN, JSONB) TO authenticated;
+
+-- O aluno envia as respostas ({"<questao_id>": índice}) e recebe a nota.
+-- Uma vez por prova; só provas publicadas para a série dele.
+CREATE OR REPLACE FUNCTION responder_prova(p_prova_id UUID, p_respostas JSONB)
+RETURNS TABLE (acertos INT, total INT)
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+AS $$
+DECLARE
+  v_aluno alunos;
+BEGIN
+  v_aluno := get_aluno_logado();
+  IF v_aluno.id IS NULL THEN
+    RAISE EXCEPTION 'Apenas alunos respondem provas.' USING ERRCODE = '42501';
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM provas p WHERE p.id = p_prova_id AND p.publicada AND v_aluno.serie = ANY (p.series)) THEN
+    RAISE EXCEPTION 'Esta prova não está disponível para a sua série.';
+  END IF;
+  IF jsonb_typeof(p_respostas) IS DISTINCT FROM 'object' THEN
+    RAISE EXCEPTION 'Respostas em formato inválido.';
+  END IF;
+  IF EXISTS (SELECT 1 FROM prova_respostas r WHERE r.prova_id = p_prova_id AND r.aluno_id = v_aluno.id) THEN
+    RAISE EXCEPTION 'Você já respondeu esta prova.';
+  END IF;
+
+  SELECT count(*)::INT,
+         count(*) FILTER (WHERE jsonb_typeof(p_respostas -> q.id::text) = 'number'
+                            AND (p_respostas ->> q.id::text)::INT = g.correta)::INT
+    INTO total, acertos
+  FROM prova_questoes q JOIN prova_gabarito g ON g.questao_id = q.id
+  WHERE q.prova_id = p_prova_id;
+
+  -- Guarda só as respostas das questões desta prova
+  INSERT INTO prova_respostas (prova_id, aluno_id, respostas, acertos, total)
+  VALUES (p_prova_id, v_aluno.id,
+          COALESCE((SELECT jsonb_object_agg(k, v) FROM jsonb_each(p_respostas) e(k, v)
+                    WHERE k IN (SELECT id::text FROM prova_questoes WHERE prova_id = p_prova_id)), '{}'),
+          acertos, total);
+  RETURN NEXT;
+END;
+$$;
+
+REVOKE ALL ON FUNCTION responder_prova(UUID, JSONB) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION responder_prova(UUID, JSONB) TO authenticated;
 
 COMMIT;
 
