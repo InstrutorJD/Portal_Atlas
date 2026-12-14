@@ -183,3 +183,5 @@
 .prova-aluno__alt span:last-child { white-space:pre-wrap; overflow-wrap:anywhere; }
 .prova-aluno__fim { text-align:center; padding:12px 0; }
 .prova-aluno__fim .icon { font-size:2.5rem; margin:0; }
+.importacao__turmas { margin-top:4px; }
+.importacao__turmas-botoes { display:flex; flex-wrap:wrap; gap:6px; flex-basis:100%; }

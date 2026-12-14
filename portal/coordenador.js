@@ -608,15 +608,23 @@ async function lerArquivoAlunos(input) {
   try {
     if (ehPdf) {
       leitura.innerHTML = '<p class="vagas-info">Lendo o PDF...</p>';
-      const { alunos, serie } = await lerAlunosDoPdf(arquivo);
+      const { formato, alunos, serie } = await lerAlunosDoPdf(arquivo);
+      input.value = ''; // o PDF não fica preso na página: só o nome do arquivo é lembrado
       if (!alunos.length) {
-        leitura.innerHTML = '<div class="alert alert--erro">Nenhum aluno encontrado neste PDF. Ele precisa ter texto (não pode ser uma foto ou digitalização) e uma linha por aluno começando pelo número de matrícula.</div>';
+        leitura.innerHTML = '<div class="alert alert--erro">Nenhum aluno encontrado neste PDF. Ele precisa ter texto (não pode ser uma foto ou digitalização). Formatos reconhecidos: a listagem de alunos do Portal do Docente e o Relatório CNS (Cartão SUS) do SIGE.</div>';
         return;
       }
-      leitura.innerHTML = `<p class="importacao__aviso">${alunos.length} ${plural(alunos.length, 'aluno encontrado', 'alunos encontrados')} em <strong>${esc(arquivo.name)}</strong>${serie
-        ? `. Série lida no relatório: <strong>${esc(serie)}</strong>. Para usar outro nome de série, use "Mudar a série de todos" abaixo.`
-        : '. A série não foi encontrada no relatório: preencha abaixo.'}</p>`;
-      definirLista(alunos.map(nome => ({ nome, serie })));
+      IMPORTACAO.arquivo = arquivo.name;
+      if (formato === 'sige') {
+        definirLista(alunos);
+        prepararTurmas(alunos);
+      } else {
+        IMPORTACAO.turmas = [];
+        leitura.innerHTML = `<p class="importacao__aviso">${alunos.length} ${plural(alunos.length, 'aluno encontrado', 'alunos encontrados')} em <strong>${esc(arquivo.name)}</strong>${serie
+          ? `. Série lida no relatório: <strong>${esc(serie)}</strong>. Para usar outro nome de série, use "Mudar a série de todos" abaixo.`
+          : '. A série não foi encontrada no relatório: preencha abaixo.'}</p>`;
+        definirLista(alunos);
+      }
     } else {
       const bytes = await arquivo.arrayBuffer();
       let texto = new TextDecoder('utf-8').decode(bytes);
@@ -636,6 +644,58 @@ function carregarTextoColado() {
   if (!linhas.length) { mostrarToast('Cole a lista antes de carregar.', 'erro'); return; }
   document.getElementById('imp-leitura').innerHTML = '';
   definirLista(linhas);
+}
+
+// ---------- Turmas do relatório do SIGE ----------
+// O relatório traz a escola inteira: a coordenação escolhe quais turmas cadastrar.
+// Desmarcar uma turma tira os alunos dela da lista (guardando as correções feitas); marcar de novo devolve.
+
+function prepararTurmas(alunos) {
+  const contagem = new Map();
+  alunos.forEach(a => contagem.set(a.turma, (contagem.get(a.turma) || 0) + 1));
+  IMPORTACAO.turmas = [...contagem].map(([turma, total]) => ({ turma, total, marcada: true }))
+    .sort((a, b) => a.turma.localeCompare(b.turma, 'pt-BR', { numeric: true }));
+  IMPORTACAO.guardadas = {};
+  renderTurmas();
+}
+
+function renderTurmas() {
+  const leitura = document.getElementById('imp-leitura');
+  const turmas = IMPORTACAO.turmas || [];
+  if (!leitura || !turmas.length) return;
+  const total = turmas.reduce((s, t) => s + t.total, 0);
+  leitura.innerHTML = `
+    <p class="importacao__aviso">Relatório do SIGE: <strong>${total} ${plural(total, 'aluno', 'alunos')}</strong> em ${turmas.length} ${plural(turmas.length, 'turma', 'turmas')},
+      lidos de <strong>${esc(IMPORTACAO.arquivo || 'arquivo')}</strong>. Desmarque as turmas que não devem ser cadastradas agora.
+      Cada turma vira uma série no portal (ex.: 2A → 2ª série A); o nome pode ser mudado na lista abaixo.</p>
+    <fieldset class="provas__series importacao__turmas">
+      <legend>Turmas a cadastrar (${IMPORTACAO.linhas.length} ${plural(IMPORTACAO.linhas.length, 'aluno', 'alunos')} na lista)</legend>
+      ${turmas.map((t, i) => `
+        <label class="provas__serie"><input type="checkbox" ${t.marcada ? 'checked' : ''} onchange="aplicarTurmas([${i}], this.checked)">
+          ${esc(t.turma)} <span class="vagas-info">(${t.total})</span></label>`).join('')}
+      <span class="importacao__turmas-botoes">
+        <button class="btn btn-outline btn--sm" type="button" onclick="aplicarTurmas(IMPORTACAO.turmas.map((_, i) => i), true)">Marcar todas</button>
+        <button class="btn btn-outline btn--sm" type="button" onclick="aplicarTurmas(IMPORTACAO.turmas.map((_, i) => i), false)">Desmarcar todas</button>
+      </span>
+    </fieldset>`;
+}
+
+function aplicarTurmas(indices, marcada) {
+  for (const i of indices) {
+    const t = IMPORTACAO.turmas[i];
+    if (!t || t.marcada === marcada) continue;
+    t.marcada = marcada;
+    if (marcada) {
+      IMPORTACAO.linhas.push(...(IMPORTACAO.guardadas[t.turma] || []));
+      delete IMPORTACAO.guardadas[t.turma];
+    } else {
+      IMPORTACAO.guardadas[t.turma] = IMPORTACAO.linhas.filter(l => l.turma === t.turma);
+      IMPORTACAO.linhas = IMPORTACAO.linhas.filter(l => l.turma !== t.turma);
+    }
+  }
+  IMPORTACAO.linhas.sort((a, b) => a.ordem - b.ordem); // volta à ordem do relatório
+  renderTurmas();
+  renderListaEditavel();
 }
 
 // Cada linha: nome; série (e, se vier, um e-mail, que é ignorado).
@@ -686,16 +746,139 @@ function carregarPdfJs() {
   return carregandoPdfJs;
 }
 
+// Devolve { formato, alunos: [{ nome, serie, turma }] }.
+// Dois formatos: a listagem do Portal do Docente (SENAI, uma turma) e o
+// "Relatório CNS (Cartão SUS)" do SIGE (escola inteira, com série e turma de cada aluno).
+//
+// Dados pessoais: só nome, série e turma interessam. Cada página é "limpa" logo depois de
+// lida, antes de qualquer outra coisa: no relatório do SIGE fica só o texto das colunas de
+// nome, série e turma (CPF, nome da mãe, Cartão SUS, nascimento etc. são descartados ali);
+// na listagem do Portal do Docente os e-mails viram só uma marca de posição e números
+// longos (matrícula) são apagados. O PDF é lido no navegador e não é enviado a lugar nenhum.
 async function lerAlunosDoPdf(arquivo) {
   const pdfjsLib = await carregarPdfJs();
   const pdf = await pdfjsLib.getDocument({ data: new Uint8Array(await arquivo.arrayBuffer()) }).promise;
-  const paginas = [];
-  for (let n = 1; n <= pdf.numPages; n++) {
-    const conteudo = await (await pdf.getPage(n)).getTextContent();
-    paginas.push(conteudo.items.filter(it => it.str && it.str.trim())
-      .map(it => ({ texto: it.str.trim(), x: it.transform[4], y: it.transform[5] })));
+  try {
+    const paginas = [];
+    let colunas = null; // colunas do relatório do SIGE (do último cabeçalho visto)
+    for (let n = 1; n <= pdf.numPages; n++) {
+      const pagina = await pdf.getPage(n);
+      const brutos = (await pagina.getTextContent()).items.filter(it => it.str && it.str.trim())
+        .map(it => ({ texto: it.str.trim(), x: it.transform[4], y: it.transform[5] }));
+      const cabecalho = colunasSige(brutos);
+      if (cabecalho) colunas = cabecalho;
+      if (colunas) {
+        const col = cabecalho || { ...colunas, topo: 812 }; // sem cabeçalho: tabela até o alto da página
+        paginas.push({ col, itens: brutos.filter(i => dentroDasColunasSige(i, col)), bordas: await bordasHorizontais(pagina, pdfjsLib.OPS) });
+      } else {
+        paginas.push({ itens: brutos.map(i => ({ ...i, texto: mascararDadosPessoais(i.texto) })) });
+      }
+      brutos.length = 0;
+      pagina.cleanup();
+    }
+    if (paginas.some(p => p.col)) {
+      const alunos = alunosDoSige(paginas.filter(p => p.col))
+        .map(a => ({ nome: nomeProprio(a.nome), serie: nomeSerieSige(a.serie, a.turma), turma: a.turma || a.serie }));
+      return { formato: 'sige', alunos };
+    }
+    const { alunos, serie } = alunosDasPaginas(paginas.map(p => p.itens));
+    return { formato: 'docente', alunos: alunos.map(nome => ({ nome, serie, turma: '' })), serie };
+  } finally {
+    pdf.destroy();
   }
-  return alunosDasPaginas(paginas);
+}
+
+// E-mail vira "@" (só marca a coluna); sequências de 4+ dígitos (matrícula, CPF, telefone) viram "#"
+function mascararDadosPessoais(texto) {
+  if (texto.includes('@')) return '@';
+  return texto.replace(/\d{4,}/g, '#');
+}
+
+// Cabeçalho do relatório do SIGE ("Nome do Aluno", "Nome da Mãe", "CPF", "Turma"...): posição das colunas
+function colunasSige(itens) {
+  const cab = t => itens.find(i => i.texto === t);
+  if (!(cab('Nome do') && cab('Nome da') && cab('Turma') && cab('CPF'))) return null;
+  return {
+    nome: cab('Nome do').x, mae: cab('Nome da').x, turma: cab('Turma').x,
+    serie: cab('Série')?.x ?? cab('Turma').x - 23,
+    topo: cab('Nome do').y - 15, // abaixo das três linhas do cabeçalho
+  };
+}
+
+// Só o texto da tabela nas colunas de nome do aluno, série e turma
+function dentroDasColunasSige(i, col) {
+  if (i.y >= col.topo || i.y <= 25) return false;
+  const naColunaNome = i.x >= col.nome - 8 && i.x < col.mae - 3;
+  const naSerieOuTurma = i.x >= col.serie - 8 && i.x < col.turma + 25;
+  return naColunaNome || naSerieOuTurma;
+}
+
+// Bordas horizontais da tabela (retângulos finos) em coordenadas da página: [{ x0, x1, y }]
+async function bordasHorizontais(pagina, OPS) {
+  const ops = await pagina.getOperatorList();
+  const mult = (m, n) => [m[0] * n[0] + m[2] * n[1], m[1] * n[0] + m[3] * n[1], m[0] * n[2] + m[2] * n[3],
+    m[1] * n[2] + m[3] * n[3], m[0] * n[4] + m[2] * n[5] + m[4], m[1] * n[4] + m[3] * n[5] + m[5]];
+  let ctm = [1, 0, 0, 1, 0, 0];
+  const pilha = [];
+  const bordas = [];
+  ops.fnArray.forEach((f, i) => {
+    const args = ops.argsArray[i];
+    if (f === OPS.save) pilha.push(ctm);
+    else if (f === OPS.restore) ctm = pilha.pop() || ctm;
+    else if (f === OPS.transform) ctm = mult(ctm, args);
+    else if (f === OPS.constructPath) {
+      const [sub, c] = args;
+      let k = 0;
+      for (const op of sub) {
+        if (op === OPS.rectangle) {
+          const [x, y, w, h] = c.slice(k, k + 4);
+          k += 4;
+          const ponto = (px, py) => [ctm[0] * px + ctm[2] * py + ctm[4], ctm[1] * px + ctm[3] * py + ctm[5]];
+          const [x0, y0] = ponto(x, y);
+          const [x1, y1] = ponto(x + w, y + h);
+          if (Math.abs(y1 - y0) < 1.5 && Math.abs(x1 - x0) > 5) bordas.push({ x0: Math.min(x0, x1), x1: Math.max(x0, x1), y: (y0 + y1) / 2 });
+        } else if (op === OPS.moveTo || op === OPS.lineTo) k += 2;
+        else if (op === OPS.curveTo) k += 6;
+        else if (op === OPS.curveTo2 || op === OPS.curveTo3) k += 4;
+      }
+    }
+  });
+  return bordas;
+}
+
+// Relatório do SIGE (páginas já limpas: só nome, série e turma). Cada aluno é uma linha da
+// tabela, com o nome quebrado em várias linhas de texto. As bordas da tabela separam os alunos;
+// o aluno é reconhecido pela célula da turma. Um trecho sem turma no alto da página é o resto
+// do nome do último aluno da página anterior (linha da tabela cortada na virada de página).
+function alunosDoSige(paginas) {
+  const alunos = [];
+  const juntar = arr => [...arr].sort((p, q) => q.y - p.y || p.x - q.x).map(i => i.texto).join(' ').replace(/\s+/g, ' ').trim();
+  for (const { col, itens, bordas } of paginas) {
+    const meio = col.nome + 10;
+    const ys = bordas.filter(b => b.x0 < meio && b.x1 > meio && b.y < col.topo - 2).map(b => b.y)
+      .sort((a, b) => b - a).filter((y, i, arr) => i === 0 || arr[i - 1] - y > 2); // cada borda vem dupla
+    const cortes = [col.topo, ...ys, 25];
+    for (let k = 0; k < cortes.length - 1; k++) {
+      const trecho = itens.filter(i => i.y < cortes[k] && i.y > cortes[k + 1]);
+      const nome = juntar(trecho.filter(i => i.x >= col.nome - 8 && i.x < col.mae - 3));
+      if (!nome) continue;
+      const turma = juntar(trecho.filter(i => i.x >= col.turma - 6 && i.x < col.turma + 25));
+      if (turma) {
+        alunos.push({ nome, turma, serie: juntar(trecho.filter(i => i.x >= col.serie - 8 && i.x < col.turma - 6)) });
+      } else if (k === 0 && alunos.length) {
+        alunos[alunos.length - 1].nome += ' ' + nome;
+      }
+    }
+  }
+  return alunos.filter(a => /[A-Za-zÀ-ÿ]/.test(a.nome));
+}
+
+// "2ª Série" + "2A" -> "2ª série A";  "9º Ano" + "9D" -> "9º ano D";  sem número -> a turma como veio
+function nomeSerieSige(serie, turma) {
+  const s = String(serie).match(/^(\d+)\s*([ªº°])\s*(s[ée]rie|ano)/i);
+  const t = String(turma).match(/^(\d+)\s*([A-Z])$/i);
+  if (s && t && s[1] === t[1]) return `${s[1]}${s[2]} ${s[3].toLowerCase()} ${t[2].toUpperCase()}`;
+  return String(turma || serie).trim();
 }
 
 // Recebe os pedaços de texto de cada página ({ texto, x, y }) e devolve { alunos: [nomes], serie }.
@@ -716,7 +899,7 @@ function alunosDasPaginas(paginas) {
       const itensLinha = linha.itens.sort((a, b) => a.x - b.x);
       textoTodo += itensLinha.map(i => i.texto).join(' ') + '\n';
 
-      const matricula = itensLinha[0].texto.match(/^(\d{4,})(?:\s+(.*))?$/);
+      const matricula = itensLinha[0].texto.match(/^(#)(?:\s+(.*))?$/); // número de matrícula (mascarado)
       if (matricula) {
         const resto = matricula[2] ? [{ texto: matricula[2], x: itensLinha[0].x }, ...itensLinha.slice(1)] : itensLinha.slice(1);
         const iEmail = resto.findIndex(it => it.texto.includes('@'));
@@ -761,7 +944,10 @@ function serieDoTexto(texto) {
 // ---------- Lista editável ----------
 
 function definirLista(linhas) {
-  IMPORTACAO.linhas = linhas.map(l => ({ nome: l.nome || '', serie: l.serie || '' }));
+  // turma e ordem: usadas para tirar e devolver turmas inteiras (relatório do SIGE)
+  IMPORTACAO.linhas = linhas.map((l, i) => ({ nome: l.nome || '', serie: l.serie || '', turma: l.turma || '', ordem: i }));
+  IMPORTACAO.turmas = [];
+  IMPORTACAO.guardadas = {};
   IMPORTACAO.resultado = null;
   document.getElementById('imp-resultado').innerHTML = '';
   renderListaEditavel();
@@ -796,6 +982,7 @@ function avaliarLinhas() {
 }
 
 function renderListaEditavel() {
+  renderTurmas();
   const area = document.getElementById('imp-previa');
   if (!area) return;
   if (!IMPORTACAO.linhas.length) { area.innerHTML = ''; atualizarBotaoImportar(); return; }
@@ -867,7 +1054,8 @@ function removerLinha(i) {
 }
 
 function adicionarLinha() {
-  IMPORTACAO.linhas.push({ nome: '', serie: IMPORTACAO.linhas.at(-1)?.serie || '' });
+  const ordem = Math.max(-1, ...IMPORTACAO.linhas.map(l => l.ordem), ...Object.values(IMPORTACAO.guardadas || {}).flat().map(l => l.ordem)) + 1;
+  IMPORTACAO.linhas.push({ nome: '', serie: IMPORTACAO.linhas.at(-1)?.serie || '', turma: '', ordem });
   renderListaEditavel();
   document.querySelector(`#imp-linha-${IMPORTACAO.linhas.length - 1} input`)?.focus();
 }
@@ -892,7 +1080,7 @@ function atualizarBotaoImportar(avaliadas = avaliarLinhas()) {
   const novas = [...new Set(validas.filter(l => l.serieNova).map(l => l.serie))];
   const travam = series.filter(nome => IMPORTACAO.series.some(s => s.nome === nome && s.alunos === 0));
   const falta = !total ? 'Nenhum aluno pronto para salvar'
-    : total > 500 ? 'Envie no máximo 500 alunos por vez' : null;
+    : null;
   const avisos = falta ? '' : [
     novas.length ? `${plural(novas.length, 'Série nova', 'Séries novas')}, ${plural(novas.length, 'criada', 'criadas')} ao salvar: <strong>${novas.map(esc).join(', ')}</strong>.` : '',
     novas.length || travam.length ? 'Depois de salvar, o nome dessas séries fica travado.' : '',
@@ -906,25 +1094,44 @@ function atualizarBotaoImportar(avaliadas = avaliarLinhas()) {
     </button>`;
 }
 
+// Listas grandes vão em lotes de 200, um depois do outro (o banco aceita até 500 por chamada,
+// mas lotes menores ficam longe do tempo máximo de uma chamada no Supabase).
+// Cada lote é salvo por inteiro ou não é salvo; se um lote falhar, os anteriores já ficaram salvos
+// e a lista pode ser enviada de novo (quem já foi cadastrado na mesma série é ignorado).
+const LOTE_CADASTRO = 200;
+
 async function salvarListaAlunos() {
   const alunos = avaliarLinhas().filter(l => !l.problema).map(({ nome, serie }) => ({ nome, serie }));
   if (!alunos.length) return;
   const botao = document.getElementById('imp-salvar');
   botao.disabled = true;
-  botao.textContent = 'Salvando...';
+  const resultado = [];
   try {
-    const resultado = await cadastrarAlunosAuto(alunos);
-    IMPORTACAO.linhas = [];
-    document.getElementById('imp-texto').value = '';
-    document.getElementById('imp-arquivo').value = '';
-    document.getElementById('imp-leitura').innerHTML = '';
-    await carregarSeries(); // redesenha a lista (agora vazia) e o botão
-    mostrarResultadoImportacao(resultado);
+    for (let i = 0; i < alunos.length; i += LOTE_CADASTRO) {
+      botao.textContent = alunos.length > LOTE_CADASTRO
+        ? `Salvando ${Math.min(i + LOTE_CADASTRO, alunos.length)} de ${alunos.length}...` : 'Salvando...';
+      resultado.push(...await cadastrarAlunosAuto(alunos.slice(i, i + LOTE_CADASTRO)));
+    }
   } catch (e) {
     console.error('Erro ao cadastrar alunos:', e);
-    mostrarToast(`Erro ao cadastrar: ${e.message || 'falha no servidor.'} Nada foi salvo.`, 'erro');
-    atualizarBotaoImportar();
+    if (!resultado.length) {
+      mostrarToast(`Erro ao cadastrar: ${e.message || 'falha no servidor.'} Nada foi salvo.`, 'erro');
+      atualizarBotaoImportar();
+      return;
+    }
+    mostrarToast(`${resultado.length} de ${alunos.length} foram processados; o restante deu erro (${e.message || 'falha no servidor'}). Envie a lista de novo: quem já foi cadastrado é ignorado.`, 'erro');
+    await carregarSeries();
+    mostrarResultadoImportacao(resultado);
+    return;
   }
+  IMPORTACAO.linhas = [];
+  IMPORTACAO.turmas = [];
+  IMPORTACAO.guardadas = {};
+  document.getElementById('imp-texto').value = '';
+  document.getElementById('imp-arquivo').value = '';
+  document.getElementById('imp-leitura').innerHTML = '';
+  await carregarSeries(); // redesenha a lista (agora vazia) e o botão
+  mostrarResultadoImportacao(resultado);
 }
 
 function mostrarResultadoImportacao(resultado) {
